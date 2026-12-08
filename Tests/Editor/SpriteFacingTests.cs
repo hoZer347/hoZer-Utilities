@@ -217,6 +217,7 @@ namespace hoZer
 		const string FacingRowsProperty = "_FacingRows";
 		const string MainCameraTag = "MainCamera";
 		const string StartStateField = "_startState._state";
+		const string ViewField = "view";
 		static readonly Vector3 HalfTurn = new(0f, 180f, 0f);
 
 		readonly List<GameObject> created = new();
@@ -275,6 +276,7 @@ namespace hoZer
 
 			created.Add(body);
 			fields.FindProperty(StartStateField).managedReferenceValue = new St_Sf_Idle();
+			fields.FindProperty(ViewField).objectReferenceValue = camera;
 			fields.ApplyModifiedPropertiesWithoutUndo();
 			typeof(StateMachine).GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(rig, null);
 
