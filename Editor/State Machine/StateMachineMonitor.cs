@@ -12,7 +12,7 @@ namespace hoZer
 		/// <summary>Walking every loaded object is not free, so the list is rebuilt on a timer, not per repaint.</summary>
 		const double RescanInterval = 0.5;
 
-		[MenuItem("hoZer/State Machines", false, 10)]
+		[MenuItem("Window/hoZer's Utilities/State Machines", false, 79)]
 		static void Open() => GetWindow<StateMachineMonitor>("State Machines").minSize = new Vector2(420f, 320f);
 
 		readonly List<IStateMachine> _machines = new();
