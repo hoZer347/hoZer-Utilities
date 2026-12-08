@@ -1,0 +1,16 @@
+{
+	"name": "com.hozer.utilities",
+	"version": "1.0.0",
+	"displayName": "hoZer's Utilities",
+	"description": "State machines, attributes and modifiers, a dialogue manager and a GPU sprite flipbook.",
+	"unity": "6000.3",
+	"author":
+	{
+		"name": "hoZer347"
+	},
+	"dependencies":
+	{
+		"com.unity.inputsystem": "1.20.1",
+		"com.unity.ugui": "2.0.0"
+	}
+}

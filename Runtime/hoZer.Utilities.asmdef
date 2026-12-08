@@ -1,0 +1,11 @@
+{
+	"name": "hoZer.Utilities",
+	"rootNamespace": "hoZer",
+	"references":
+	[
+		"Unity.InputSystem",
+		"Unity.TextMeshPro",
+		"FishNet.Runtime"
+	],
+	"autoReferenced": true
+}

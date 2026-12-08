@@ -1,0 +1,13 @@
+{
+	"name": "hoZer.Utilities.Editor",
+	"rootNamespace": "hoZer",
+	"references":
+	[
+		"hoZer.Utilities"
+	],
+	"includePlatforms":
+	[
+		"Editor"
+	],
+	"autoReferenced": true
+}
