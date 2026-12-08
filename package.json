@@ -4,10 +4,29 @@
 	"displayName": "hoZer's Utilities",
 	"description": "State machines, attributes and modifiers, a dialogue manager and a GPU sprite flipbook.",
 	"unity": "6000.3",
+	"license": "MIT",
+	"keywords":
+	[
+		"state machine",
+		"attributes",
+		"modifiers",
+		"dialogue",
+		"sprite",
+		"flipbook"
+	],
 	"author":
 	{
-		"name": "hoZer347"
+		"name": "hoZer347",
+		"url": "https://github.com/hoZer347"
 	},
+	"repository":
+	{
+		"type": "git",
+		"url": "https://github.com/hoZer347/hoZer-Utilities.git"
+	},
+	"documentationUrl": "https://github.com/hoZer347/hoZer-Utilities#readme",
+	"changelogUrl": "https://github.com/hoZer347/hoZer-Utilities/blob/main/CHANGELOG.md",
+	"licensesUrl": "https://github.com/hoZer347/hoZer-Utilities/blob/main/LICENSE.md",
 	"dependencies":
 	{
 		"com.unity.inputsystem": "1.20.1",
