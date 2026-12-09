@@ -72,7 +72,7 @@ namespace hoZer
 
 		protected virtual void OnGizmos() { }
 
-		void Start()
+		protected void Start()
 		{
 #if UNITY_EDITOR
 			Core.MaxSavedStates = maxSavedStates;
@@ -94,7 +94,7 @@ namespace hoZer
 			Core.Begin(_startState?.Create());
 		}
 
-		void Update()
+		protected void Update()
 		{
 			if (!PumpActive)
 				return;
@@ -104,7 +104,7 @@ namespace hoZer
 			Core.Tick(Time.deltaTime);
 		}
 
-		void FixedUpdate()
+		protected void FixedUpdate()
 		{
 			if (!PumpActive)
 				return;
@@ -113,7 +113,7 @@ namespace hoZer
 			Core.Physics();
 		}
 
-		void LateUpdate()
+		protected void LateUpdate()
 		{
 			if (!PumpActive)
 				return;
@@ -122,7 +122,7 @@ namespace hoZer
 			Core.Late();
 		}
 
-		void OnDrawGizmos()
+		protected void OnDrawGizmos()
 		{
 			OnGizmos();
 			Core.Gizmos();

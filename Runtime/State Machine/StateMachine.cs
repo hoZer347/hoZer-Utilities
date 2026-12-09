@@ -9,7 +9,7 @@ using System.Reflection;
 
 namespace hoZer
 {
-	/// <summary>MonoBehaviour state machine, a thin shell over <see cref="StateMachineCore"/> so <see cref="NetStateMachine"/> can share the pump.</summary>
+	/// <summary>MonoBehaviour state machine, a thin shell over <see cref="StateMachineCore"/> driven by its own Unity messages, so <see cref="NetStateMachine"/> can share the core.</summary>
 	abstract public partial class StateMachine : MonoBehaviour, IStateMachine
 	{
 		[SerializeField, FormerlySerializedAs("m_startState")] StateReference _startState;
@@ -58,35 +58,34 @@ namespace hoZer
 
 		protected virtual void OnGizmos() { }
 
-		void Start()
+		protected void Start()
 		{
 #if UNITY_EDITOR
 			Core.MaxSavedStates = maxSavedStates;
 #endif
 			OnStart();
 			Core.Begin(_startState?.Create());
-			StateMachineTicker.Register(this);
 		}
 
-		internal void Pump()
+		protected void Update()
 		{
 			OnUpdate();
 			Core.Tick(Time.deltaTime);
 		}
 
-		internal void PumpPhysics()
+		protected void FixedUpdate()
 		{
 			OnPhysics();
 			Core.Physics();
 		}
 
-		internal void PumpLate()
+		protected void LateUpdate()
 		{
 			OnLateUpdate();
 			Core.Late();
 		}
 
-		void OnDrawGizmos()
+		protected void OnDrawGizmos()
 		{
 			OnGizmos();
 			Core.Gizmos();
