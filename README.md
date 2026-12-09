@@ -17,7 +17,7 @@ Add OpenUPM as a scoped registry in `Packages/manifest.json`, then the package:
 ],
 "dependencies":
 {
-	"com.hozer.utilities": "1.0.0"
+	"com.hozer.utilities": "1.1.0"
 }
 ```
 
@@ -31,7 +31,7 @@ It then shows in the Package Manager under My Registries.
 - `Runtime/General`: `Duration`, `Gait`, `SpeedManager`, scene references.
 - `Runtime/Sprite Manager`: a GPU sprite flipbook. See its README.
 - `Editor`: inspectors, the state machine monitor (Window > hoZer's Utilities > State Machines) and the Create menu templates.
-- `Tests/Editor`: EditMode tests. List the package under `testables` in `Packages/manifest.json` to run them.
+- `Tests/Editor` and `Tests/Runtime`: EditMode and PlayMode tests. List the package under `testables` in `Packages/manifest.json` to run them.
 
 ## Licence
 
