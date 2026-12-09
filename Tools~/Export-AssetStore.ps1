@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-	Builds the Asset Store .unitypackage: the package under Assets, its EditMode tests, the Asset Store Validator, then the export.
+	Builds the Asset Store .unitypackage: the package under Assets, its EditMode and PlayMode tests, the Asset Store Validator, then the export.
 
 .DESCRIPTION
-	Writes Build~/<display name> <version>.unitypackage, Build~/validation.json and Build~/tests.xml beside the package.
+	Writes Build~/<display name> <version>.unitypackage, Build~/validation.json and Build~/tests <platform>.xml beside the package.
 	Exits non-zero when a test or a validator check fails.
 #>
 param(
@@ -20,6 +20,7 @@ $AssetFolderName = 'hoZer Utilities'
 $Category = 'Tools'
 $CpuShare = 0.8
 $TestsFailedExitCode = 2
+$TestPlatforms = @('EditMode', 'PlayMode')
 $Excluded = @('package.json', 'package.json.meta', 'CLAUDE.md', 'CLAUDE.md.meta', 'Tools~', 'Build~', '.git', '.gitignore', '.gitattributes', '.npmignore')
 
 #endregion
@@ -98,14 +99,18 @@ Copy-Item (Join-Path $PSScriptRoot 'AssetStoreExport.cs') (Join-Path $project 'A
 
 #region Tests
 
-$tests = Join-Path $build 'tests.xml'
-$exit = Invoke-Unity -Arguments @('-runTests', '-testPlatform', 'EditMode', '-testResults', "`"$tests`"") -Log (Join-Path $build 'tests.log')
+foreach ($platform in $TestPlatforms)
+{
+	$tests = Join-Path $build "tests $platform.xml"
+	$log = Join-Path $build "tests $platform.log"
+	$exit = Invoke-Unity -Arguments @('-runTests', '-testPlatform', $platform, '-testResults', "`"$tests`"") -Log $log
 
-if ($exit -eq $TestsFailedExitCode)
-{ throw "EditMode tests failed, see $tests." }
+	if ($exit -eq $TestsFailedExitCode)
+	{ throw "$platform tests failed, see $tests." }
 
-if ($exit -ne 0)
-{ throw "Unity exited with $exit running the tests, see $(Join-Path $build 'tests.log')." }
+	if ($exit -ne 0)
+	{ throw "Unity exited with $exit running the $platform tests, see $log." }
+}
 
 #endregion
 
