@@ -17,7 +17,7 @@ Add OpenUPM as a scoped registry in `Packages/manifest.json`, then the package:
 ],
 "dependencies":
 {
-	"com.hozer.utilities": "1.1.0"
+	"com.hozer.utilities": "2.0.0"
 }
 ```
 
@@ -32,6 +32,20 @@ It then shows in the Package Manager under My Registries.
 - `Runtime/Sprite Manager`: a GPU sprite flipbook. See its README.
 - `Editor`: inspectors, the state machine monitor (Window > hoZer's Utilities > State Machines) and the Create menu templates.
 - `Tests/Editor` and `Tests/Runtime`: EditMode and PlayMode tests. List the package under `testables` in `Packages/manifest.json` to run them.
+
+## Static state machine
+
+`StaticStateMachine` is one machine for the whole game, hosted on a DontDestroyOnLoad object it creates on first use. Drive it through its static members:
+
+```csharp
+StaticStateMachine.Push<St_Loading>();
+StaticStateMachine.Push(new St_Loading());
+StaticStateMachine.Proceed();
+
+State running = StaticStateMachine.Current;
+```
+
+Every `IStateMachine` operation is there: `SetState`, `SetParallel`, `Push`, `PushFirst`, `PushParallel`, `PushParallelFirst`, `AddParallel`, `Proceed`, `Clear`, `Disable`, `Enable` and `Current`. The host only exists in play mode: outside it `Current` is null and the operations throw `InvalidOperationException`. `StaticStateMachine.Instance` is the host component, for its GameObject or coroutines.
 
 ## Licence
 

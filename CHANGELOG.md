@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.0] - 2026-12-09
+
+- `StaticStateMachine` is driven through static members: `StaticStateMachine.Push<St_Loading>()` instead of `StaticStateMachine.Instance.Push<St_Loading>()`. Every `IStateMachine` operation and `Current` is static.
+- Breaking: the operations are no longer reachable through `StaticStateMachine.Instance`, nor through `Focus` in a `State<StaticStateMachine>`. Call the static members instead. `Instance` stays as the host component.
+- Without a host (outside play mode) the operations throw `InvalidOperationException` and `Current` is null.
+- With `STATIC_STATEMACHINE_NET`, the editor and test assemblies reference FishNet, so the editor window and tests compile against the networked host.
+
 ## [1.1.0] - 2026-12-09
 
 - State machines run on their own `Update`, `FixedUpdate` and `LateUpdate`. The hidden `StateMachineTicker` object is gone.
