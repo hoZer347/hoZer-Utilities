@@ -98,7 +98,7 @@ namespace hoZer
 		[UnityTest]
 		public IEnumerator TheStaticMachineTicksThroughItsOwnMessages()
 		{
-			St_Test_Count state = StaticStateMachine.Instance.SetState(new St_Test_Count());
+			St_Test_Count state = StaticStateMachine.SetState(new St_Test_Count());
 
 			yield return RunFrames();
 
@@ -106,8 +106,8 @@ namespace hoZer
 			Assert.Greater(state.Physics, 0, "FixedUpdate");
 			Assert.Greater(state.Lates, 0, "LateUpdate");
 
-			StaticStateMachine.Instance.Clear();
-			StaticStateMachine.Instance.Proceed();
+			StaticStateMachine.Clear();
+			StaticStateMachine.Proceed();
 		}
 
 		Sm_Test_Native Spawn()

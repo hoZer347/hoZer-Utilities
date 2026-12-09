@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 #if FISHNET_PRESENT && STATIC_STATEMACHINE_NET
 using StaticStateMachineBase = hoZer.NetStateMachine;
@@ -9,18 +10,22 @@ using StaticStateMachineBase = hoZer.StateMachine;
 
 namespace hoZer
 {
-	/// <summary>Boots itself into a DontDestroyOnLoad host, from the <c>Resources/StaticStateMachine</c> prefab if one exists.</summary>
+	/// <summary>Boots itself into a DontDestroyOnLoad host, from the <c>Resources/StaticStateMachine</c> prefab if one exists. Drive it through its static members: <c>StaticStateMachine.Push&lt;St_Loading&gt;()</c>.</summary>
 	// Define STATIC_STATEMACHINE_NET alongside FishNet to swap the base to NetStateMachine.
 	// Its own script lives in the package, so <New> would otherwise scaffold states in there.
 	[StateScriptFolder("Assets/States")]
 	sealed public partial class StaticStateMachine : StaticStateMachineBase
 	{
+		#region Host
+
 		/// <summary>Resources path of the host prefab. Any Resources folder will do.</summary>
 		public const string ResourcePath = nameof(StaticStateMachine);
 
+		const string NoHostMessage = "StaticStateMachine only has a host in play mode.";
+
 		static StaticStateMachine _instance;
 
-		/// <summary>The live host, created on demand so a call before the boot hook still works.</summary>
+		/// <summary>The live host component, created on demand so a call before the boot hook still works. Null outside play mode. Use the static members to drive the machine.</summary>
 		static public StaticStateMachine Instance
 		{
 			get
@@ -72,5 +77,38 @@ namespace hoZer
 			if (_instance == this)
 				_instance = null;
 		}
+
+		// Unity's null check, so a destroyed host reads as none.
+		static IStateMachine Running => Instance != null ? Instance : null;
+
+		static IStateMachine Host => Running ?? throw new InvalidOperationException(NoHostMessage);
+
+		#endregion
+
+		#region Static API
+
+		/// <summary>The running state, or null with no host.</summary>
+		static public new State Current => Running?.Current;
+
+		static public new _State SetState<_State>() where _State : State, new() => Host.SetState<_State>();
+		static public new _State SetState<_State>(_State state) where _State : State => Host.SetState(state);
+		static public new State[] SetParallel(params State[] states) => Host.SetParallel(states);
+		static public new State[] SetParallel(IEnumerable<State> states) => Host.SetParallel(states);
+		static public new _State Push<_State>() where _State : State, new() => Host.Push<_State>();
+		static public new _State Push<_State>(_State state) where _State : State => Host.Push(state);
+		static public new _State PushFirst<_State>() where _State : State, new() => Host.PushFirst<_State>();
+		static public new _State PushFirst<_State>(_State state) where _State : State => Host.PushFirst(state);
+		static public new State[] PushParallel(params State[] states) => Host.PushParallel(states);
+		static public new State[] PushParallel(IEnumerable<State> states) => Host.PushParallel(states);
+		static public new State[] PushParallelFirst(params State[] states) => Host.PushParallelFirst(states);
+		static public new State[] PushParallelFirst(IEnumerable<State> states) => Host.PushParallelFirst(states);
+		static public new _State AddParallel<_State>() where _State : State, new() => Host.AddParallel<_State>();
+		static public new _State AddParallel<_State>(_State state) where _State : State => Host.AddParallel(state);
+		static public new State Proceed() => Host.Proceed();
+		static public new void Clear() => Host.Clear();
+		static public new void Disable() => Host.Disable();
+		static public new void Enable() => Host.Enable();
+
+		#endregion
 	};
 };
