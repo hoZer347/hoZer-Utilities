@@ -4,6 +4,7 @@
 	"references":
 	[
 		"hoZer.Utilities",
+		"FishNet.Runtime",
 		"UnityEngine.TestRunner"
 	],
 	"overrideReferences": true,

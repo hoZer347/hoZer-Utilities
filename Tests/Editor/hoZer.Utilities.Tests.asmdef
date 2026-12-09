@@ -5,6 +5,7 @@
 	[
 		"hoZer.Utilities",
 		"hoZer.Utilities.Editor",
+		"FishNet.Runtime",
 		"UnityEngine.TestRunner",
 		"UnityEditor.TestRunner"
 	],

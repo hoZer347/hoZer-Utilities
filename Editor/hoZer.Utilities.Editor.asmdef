@@ -3,7 +3,8 @@
 	"rootNamespace": "hoZer",
 	"references":
 	[
-		"hoZer.Utilities"
+		"hoZer.Utilities",
+		"FishNet.Runtime"
 	],
 	"includePlatforms":
 	[
