@@ -10,9 +10,9 @@ using StaticStateMachineBase = hoZer.StateMachine;
 
 namespace hoZer
 {
-	/// <summary>Boots itself into a DontDestroyOnLoad host, from the <c>Resources/StaticStateMachine</c> prefab if one exists. Drive it through its static members: <c>StaticStateMachine.Push&lt;St_Loading&gt;()</c>.</summary>
+	/// <summary>Boots itself into a DontDestroyOnLoad host: one placed in a scene, else the <c>Resources/StaticStateMachine</c> prefab if one exists. Drive it through its static members: <c>StaticStateMachine.Push&lt;St_Loading&gt;()</c>.</summary>
 	// Define STATIC_STATEMACHINE_NET alongside FishNet to swap the base to NetStateMachine.
-	// Its own script lives in the package, so <New> would otherwise scaffold states in there.
+	// Its states go straight into Assets/States, not the Assets/States/<machine> other package machines get.
 	[StateScriptFolder("Assets/States")]
 	sealed public partial class StaticStateMachine : StaticStateMachineBase
 	{
@@ -21,11 +21,12 @@ namespace hoZer
 		/// <summary>Resources path of the host prefab. Any Resources folder will do.</summary>
 		public const string ResourcePath = nameof(StaticStateMachine);
 
-		const string NoHostMessage = "StaticStateMachine only has a host in play mode.";
+		const string NoHostMessage    = "StaticStateMachine only has a host in play mode.";
+		const string DontDestroyScene = "DontDestroyOnLoad";
 
 		static StaticStateMachine _instance;
 
-		/// <summary>The live host component, created on demand so a call before the boot hook still works. Null outside play mode. Use the static members to drive the machine.</summary>
+		/// <summary>The live host component: one already in a scene, else spawned on demand so a call before the boot hook still works. Null outside play mode. Use the static members to drive the machine.</summary>
 		static public StaticStateMachine Instance
 		{
 			get
@@ -34,34 +35,70 @@ namespace hoZer
 				if (_instance == null
 				    && Application.isPlaying)
 				{
-					GameObject prefab = Resources.Load<GameObject>(ResourcePath);
+					StaticStateMachine placed = FindAnyObjectByType<StaticStateMachine>();
 
-					GameObject host = prefab != null
-						? Instantiate(prefab)
-						: new GameObject(nameof(StaticStateMachine));
-
-					// Instantiate tacks "(Clone)" on, and this object is found by name often enough.
-					host.name = nameof(StaticStateMachine);
-
-					DontDestroyOnLoad(host);
-
-#if FISHNET_PRESENT && STATIC_STATEMACHINE_NET
-					if (host.GetComponent<FishNet.Object.NetworkObject>() == null)
-						host.AddComponent<FishNet.Object.NetworkObject>();
-#endif
-
-					_instance = host.GetComponent<StaticStateMachine>();
-
-					// A prefab that has lost (or never had) the component still boots.
-					if (_instance == null)
-						_instance = host.AddComponent<StaticStateMachine>();
+					Adopt(placed != null ? placed : Spawn());
 				};
 
 				return _instance;
 			}
 		}
 
-		/// <summary>Runs once the host exists, before any scene Awake; the prefab's start state is applied after, in Start.</summary>
+		static StaticStateMachine Spawn()
+		{
+			GameObject prefab = Resources.Load<GameObject>(ResourcePath);
+
+			GameObject host = prefab != null
+				? Instantiate(prefab)
+				: new GameObject(nameof(StaticStateMachine));
+
+			// Instantiate tacks "(Clone)" on, and this object is found by name often enough.
+			host.name = nameof(StaticStateMachine);
+
+			StaticStateMachine machine = host.GetComponent<StaticStateMachine>();
+
+			// A prefab that has lost (or never had) the component still boots.
+			return machine != null ? machine : host.AddComponent<StaticStateMachine>();
+		}
+
+		// Makes machine the host and carries it across scene loads, whether it was spawned or placed in a scene.
+		static void Adopt(StaticStateMachine machine)
+		{
+			_instance = machine;
+
+			GameObject host = machine.gameObject;
+
+			// DontDestroyOnLoad only keeps root objects.
+			if (host.transform.parent != null)
+				host.transform.SetParent(null, true);
+
+			if (host.scene.name != DontDestroyScene)
+				DontDestroyOnLoad(host);
+
+#if FISHNET_PRESENT && STATIC_STATEMACHINE_NET
+			if (host.GetComponent<FishNet.Object.NetworkObject>() == null)
+				host.AddComponent<FishNet.Object.NetworkObject>();
+#endif
+		}
+
+		// A scene-placed host takes over when there is none yet; any later one, such as the same scene loading again, stands down before it starts.
+		void Awake()
+		{
+			if (_instance == null)
+			{
+				Adopt(this);
+
+				return;
+			};
+
+			if (_instance == this)
+				return;
+
+			gameObject.SetActive(false);
+			Destroy(gameObject);
+		}
+
+		/// <summary>Runs once the host exists, before any scene Awake; the host's start state is applied after, in Start. A host placed in the first scene is adopted rather than a second one spawned.</summary>
 		static public Action OnBoot;
 
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
