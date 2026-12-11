@@ -20,6 +20,10 @@ namespace hoZer
 		static readonly string netMachineTemplatePath = $"{editorDir}/NetStateMachineScriptTemplate.cs.txt";
 		static readonly string dialogueTemplatePath   = $"{editorDir}/DialogueManagerScriptTemplate.cs.txt";
 
+		const string AssetsPrefix      = "Assets/";
+		const string StatesFolderName  = "States";
+		const string ProjectStatesRoot = AssetsPrefix + StatesFolderName;
+
 		[MenuItem("Assets/Create/hoZer's Utilities/State", false, 80)]
 		static void CreateState()
 		{
@@ -70,6 +74,19 @@ namespace hoZer
 			return AssetDatabase.LoadAssetAtPath<TextAsset>(dialogueTemplatePath) != null;
 		}
 
+		[MenuItem("Assets/Create/hoZer's Utilities/Static State Machine", false, 84)]
+		static void CreateStaticStateMachine()
+		{
+			StaticStateMachinePrefab.Create();
+		}
+
+		// Greyed out once any prefab loads as Resources/StaticStateMachine: a second would make Resources.Load pick one arbitrarily.
+		[MenuItem("Assets/Create/hoZer's Utilities/Static State Machine", true)]
+		static bool CreateStaticStateMachineValidate()
+		{
+			return StaticStateMachinePrefab.All().Length == 0;
+		}
+
 		// Called by the StateReference UI: scaffolds a state typed to the machine's focus, in its states folder.
 		public static void CreateFocusedState(
 			UnityEngine.Object machine,
@@ -106,7 +123,8 @@ namespace hoZer
 		}
 
 		// The folder named by [StateScriptFolder], else a "States" subfolder beside the machine's script.
-		static string StatesFolder(UnityEngine.Object machine)
+		// A machine whose script is in a package gets Assets/States/<machine>: the package folder is read-only once installed.
+		internal static string StatesFolder(UnityEngine.Object machine)
 		{
 			StateScriptFolderAttribute attribute = machine
 				.GetType()
@@ -117,7 +135,12 @@ namespace hoZer
 
 			string folder = ScriptFolder(machine);
 
-			return string.IsNullOrEmpty(folder) ? null : EnsureFolder($"{folder}/States");
+			if (string.IsNullOrEmpty(folder))
+				return null;
+
+			return EnsureFolder(folder.StartsWith(AssetsPrefix, StringComparison.Ordinal)
+				? $"{folder}/{StatesFolderName}"
+				: $"{ProjectStatesRoot}/{machine.GetType().Name}");
 		}
 
 		static string ScriptFolder(UnityEngine.Object machine)
@@ -165,7 +188,6 @@ namespace hoZer
 				.Replace("#SCRIPTNAME# : State", $"#SCRIPTNAME# : State<{focus}>")
 				.Replace("#SCRIPTNAME#", className);
 
-			// Match the machine's namespace so the short State<focus> reference resolves
 			// Match the machine's namespace so the short State<focus> reference resolves.
 			if (!string.IsNullOrEmpty(ns))
 				content = content.Replace("namespace hoZer", $"namespace {ns}");

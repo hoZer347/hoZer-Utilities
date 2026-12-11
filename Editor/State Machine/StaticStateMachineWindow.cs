@@ -1,4 +1,5 @@
-﻿using UnityEditor;
+﻿using System;
+using UnityEditor;
 using UnityEngine;
 
 
@@ -10,11 +11,24 @@ namespace hoZer
 		Editor _editor;
 		UnityEngine.Object _target;
 		Vector2 _scroll;
+		string[] _hosts = Array.Empty<string>();
 
 		[MenuItem("Window/hoZer's Utilities/Static State Machine", false, 80)]
 		static void Open() => GetWindow<StaticStateMachineWindow>("State Machine");
 
-		void OnDisable() => Discard();
+		void OnEnable()
+		{
+			FindHosts();
+
+			EditorApplication.projectChanged += FindHosts;
+		}
+
+		void OnDisable()
+		{
+			EditorApplication.projectChanged -= FindHosts;
+
+			Discard();
+		}
 
 		void OnInspectorUpdate()
 		{
@@ -27,6 +41,8 @@ namespace hoZer
 			UnityEngine.Object target = Application.isPlaying
 				? StaticStateMachine.Instance
 				: Prefab()?.GetComponent<StaticStateMachine>();
+
+			DrawDuplicates();
 
 			if (target == null)
 			{
@@ -90,7 +106,7 @@ namespace hoZer
 
 			if (GUILayout.Button("Create Prefab"))
 			{
-				CreatePrefab();
+				StaticStateMachinePrefab.Create();
 
 				Discard();
 			};
@@ -105,33 +121,21 @@ namespace hoZer
 			_target = null;
 		}
 
+		void DrawDuplicates()
+		{
+			string warning = StaticStateMachinePrefab.DuplicateWarning(_hosts);
+
+			if (warning != null)
+				EditorGUILayout.HelpBox(warning, MessageType.Warning);
+		}
+
+		void FindHosts()
+		{
+			_hosts = StaticStateMachinePrefab.All();
+
+			Repaint();
+		}
+
 		static GameObject Prefab() => Resources.Load<GameObject>(StaticStateMachine.ResourcePath);
-
-		static void CreatePrefab()
-		{
-			GameObject host = new(nameof(StaticStateMachine));
-
-			host.AddComponent<StaticStateMachine>();
-
-			GameObject prefab = PrefabUtility.SaveAsPrefabAsset(
-				host,
-				$"{ResourcesFolder()}/{StaticStateMachine.ResourcePath}.prefab");
-
-			DestroyImmediate(host);
-
-			EditorPing.Asset(prefab);
-		}
-
-		// Beside the runtime State Machine folder, created on demand, so Resources.Load finds it.
-		static string ResourcesFolder()
-		{
-			string parent = PackagePath.FolderOf().Replace("/Editor/", "/Runtime/");
-			string folder = $"{parent}/Resources";
-
-			if (!AssetDatabase.IsValidFolder(folder))
-				AssetDatabase.CreateFolder(parent, "Resources");
-
-			return folder;
-		}
 	};
 };
