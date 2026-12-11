@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.1.0] - 2026-12-11
+
+- Assets > Create > hoZer's Utilities > Static State Machine creates the `Resources/StaticStateMachine` host prefab in a `Resources` folder in the selected Project folder, or `Assets/Resources`. It greys out once one exists.
+- A console warning, and a warning in the Static State Machine window, list every prefab that loads as `Resources/StaticStateMachine` when there are two or more.
+- Fixed: Create Prefab in the Static State Machine window saved into the package's own folder, which is read-only when the package is installed from git or a registry. It now shares the Create menu's location.
+- Fixed: `<New>` on a state reference of a machine whose script is in the package (`DialogueManager`, `St_Spell`, `St_SpriteFacing`, `St_StatusEffects`) scaffolded the state into the package. It now goes to `Assets/States/<machine>`.
+- A `StaticStateMachine` already in a scene becomes the host instead of a second one spawning, and moves to DontDestroyOnLoad (out of its parent if it has one). A host placed after one is running, such as its scene loading again, stands down.
+- The package no longer ships a `StaticStateMachine` prefab. It had no start state, so the host boots the same without it.
+
 ## [2.0.0] - 2026-12-09
 
 - `StaticStateMachine` is driven through static members: `StaticStateMachine.Push<St_Loading>()` instead of `StaticStateMachine.Instance.Push<St_Loading>()`. Every `IStateMachine` operation and `Current` is static.

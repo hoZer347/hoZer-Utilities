@@ -17,7 +17,7 @@ Add OpenUPM as a scoped registry in `Packages/manifest.json`, then the package:
 ],
 "dependencies":
 {
-	"com.hozer.utilities": "2.0.0"
+	"com.hozer.utilities": "2.1.0"
 }
 ```
 
@@ -35,7 +35,7 @@ It then shows in the Package Manager under My Registries.
 
 ## Static state machine
 
-`StaticStateMachine` is one machine for the whole game, hosted on a DontDestroyOnLoad object it creates on first use. Drive it through its static members:
+`StaticStateMachine` is one machine for the whole game, hosted on a DontDestroyOnLoad object: one placed in a scene, or one it creates on first use. Drive it through its static members:
 
 ```csharp
 StaticStateMachine.Push<St_Loading>();
@@ -46,6 +46,8 @@ State running = StaticStateMachine.Current;
 ```
 
 Every `IStateMachine` operation is there: `SetState`, `SetParallel`, `Push`, `PushFirst`, `PushParallel`, `PushParallelFirst`, `AddParallel`, `Proceed`, `Clear`, `Disable`, `Enable` and `Current`. The host only exists in play mode: outside it `Current` is null and the operations throw `InvalidOperationException`. `StaticStateMachine.Instance` is the host component, for its GameObject or coroutines.
+
+The host is a `StaticStateMachine` already in a scene when there is one, moved to DontDestroyOnLoad; any later one stands down. Otherwise it boots from a `Resources/StaticStateMachine` prefab when the project has one, else from a bare GameObject. Create it with Assets > Create > hoZer's Utilities > Static State Machine, or Create Prefab in Window > hoZer's Utilities > Static State Machine: both save it into a `Resources` folder in the selected Project folder, or `Assets/Resources` when nothing under Assets is selected. The entry greys out once one exists, and a console warning lists every path when two or more load as `Resources/StaticStateMachine`.
 
 ## Licence
 
