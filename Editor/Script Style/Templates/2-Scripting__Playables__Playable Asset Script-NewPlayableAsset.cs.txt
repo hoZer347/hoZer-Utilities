@@ -1,0 +1,15 @@
+using UnityEngine;
+using UnityEngine.Playables;
+
+	#ROOTNAMESPACEBEGIN#
+[System.Serializable]
+public class #SCRIPTNAME# : PlayableAsset
+{
+	public override Playable CreatePlayable(
+		PlayableGraph graph,
+		GameObject go)
+	{
+		return Playable.Create(graph);
+	}
+}
+#ROOTNAMESPACEEND#

@@ -1,0 +1,30 @@
+using UnityEngine;
+
+	#ROOTNAMESPACEBEGIN#
+public class #SCRIPTNAME# : StateMachineBehaviour
+{
+	public override void OnStateEnter(
+		Animator animator,
+		AnimatorStateInfo stateInfo,
+		int layerIndex)
+	{
+		#NOTRIM#
+	}
+
+	public override void OnStateUpdate(
+		Animator animator,
+		AnimatorStateInfo stateInfo,
+		int layerIndex)
+	{
+		#NOTRIM#
+	}
+
+	public override void OnStateExit(
+		Animator animator,
+		AnimatorStateInfo stateInfo,
+		int layerIndex)
+	{
+		#NOTRIM#
+	}
+}
+#ROOTNAMESPACEEND#

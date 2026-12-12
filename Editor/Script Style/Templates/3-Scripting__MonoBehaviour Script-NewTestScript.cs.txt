@@ -1,0 +1,21 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+	#ROOTNAMESPACEBEGIN#
+public class #SCRIPTNAME#
+{
+	[Test]
+	public void #SCRIPTNAME#SimplePasses()
+	{
+		#NOTRIM#
+	}
+
+	[UnityTest]
+	public IEnumerator #SCRIPTNAME#WithEnumeratorPasses()
+	{
+		yield return null;
+	}
+}
+#ROOTNAMESPACEEND#
