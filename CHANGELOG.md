@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0] - 2026-12-12
+
+- Every script Unity creates (Create menu, `ProjectWindowUtil.CreateScriptAssetWithContent`, `AssetDatabase.CreateAsset`) comes out tab indented, in every project using the package and every editor version.
+- A script made from one of Unity's built-in Create menu templates (MonoBehaviour, ScriptableObject, Empty C#, test, Playables, StateMachineBehaviour, Scene Template Pipeline, asmdef, asmref and the shaders) gets the package's version instead: tabs, Allman, no template comments, one parameter per line.
+- A project's own `Assets/ScriptTemplates` and other packages' templates are kept, only their indentation becomes tabs. Scripts already in a project are never touched.
+- The `<New>` state scaffold goes through Unity's script creation, so it gets the project's line endings too.
+
 ## [2.1.0] - 2026-12-11
 
 - Assets > Create > hoZer's Utilities > Static State Machine creates the `Resources/StaticStateMachine` host prefab in a `Resources` folder in the selected Project folder, or `Assets/Resources`. It greys out once one exists.

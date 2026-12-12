@@ -17,7 +17,7 @@ Add OpenUPM as a scoped registry in `Packages/manifest.json`, then the package:
 ],
 "dependencies":
 {
-	"com.hozer.utilities": "2.1.0"
+	"com.hozer.utilities": "2.2.0"
 }
 ```
 
@@ -31,6 +31,7 @@ It then shows in the Package Manager under My Registries.
 - `Runtime/General`: `Duration`, `Gait`, `SpeedManager`, scene references.
 - `Runtime/Sprite Manager`: a GPU sprite flipbook. See its README.
 - `Editor`: inspectors, the state machine monitor (Window > hoZer's Utilities > State Machines) and the Create menu templates.
+- `Editor/Script Style`: every script Unity creates comes out tab indented. Files from Unity's own Create menu templates use the Allman, comment-free versions in `Templates`.
 - `Tests/Editor` and `Tests/Runtime`: EditMode and PlayMode tests. List the package under `testables` in `Packages/manifest.json` to run them.
 
 ## Static state machine
