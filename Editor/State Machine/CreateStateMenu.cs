@@ -192,11 +192,8 @@ namespace hoZer
 			if (!string.IsNullOrEmpty(ns))
 				content = content.Replace("namespace hoZer", $"namespace {ns}");
 
-			File.WriteAllText(pathName, content);
-
-			AssetDatabase.ImportAsset(pathName);
-
-			UnityEngine.Object asset = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(pathName);
+			// Through Unity's own script creation, so line endings and NewScriptStyle apply as for the Create menu.
+			UnityEngine.Object asset = ProjectWindowUtil.CreateScriptAssetWithContent(pathName, content);
 
 			ProjectWindowUtil.ShowCreatedAsset(asset);
 
