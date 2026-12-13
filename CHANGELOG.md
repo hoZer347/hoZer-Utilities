@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.4.0] - 2026-12-13
+
+- Bare shader includes: `#include "Standard Globals.cginc"` in a .shader, .compute or .raytrace finds any .cginc, .hlsl or .glslinc under Assets by file name. The package writes a generated one line stub per include at the project root, and a shader reimports when a stub it uses changes.
+- Two includes sharing a file name make the stub a compile error naming both paths; an include named like a Unity built-in (`UnityCG.cginc`) is reported in the console, as Unity's own always wins. Projects should gitignore `/*.cginc`, `/*.hlsl` and `/*.glslinc`.
+
 ## [2.3.0] - 2026-12-12
 
 - Global Shader Settings: Assets > Create > hoZer's Utilities > Global Shader Settings creates `Resources/GlobalShaderSettings`, an asset listing every global uniform (`float`, `half`, `fixed`, `int`, `uint`, `bool` and their 2 to 4 component vectors) declared in the .cginc or .hlsl includes it points at. Adding `float _Foo = 3;` to an include makes `_Foo` appear with default 3, with no C# change.

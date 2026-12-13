@@ -62,6 +62,14 @@ float4 _Tint = float4(1, 1, 1, 1);
 
 Each declaration becomes a row with the initialiser as its default and a reset button. Adding or removing a declaration updates the asset when the include is saved. `float`, `half`, `fixed`, `int`, `uint` and `bool` with an optional 2 to 4 suffix are read; `static`, `const`, arrays, matrices and textures are skipped, as is anything inside a function or struct. The asset must stay at `Resources/GlobalShaderSettings`, where it is applied before the first scene loads, and only one may exist.
 
+## Bare shader includes
+
+A shader can write `#include "Standard Globals.cginc"` for any .cginc, .hlsl or .glslinc under Assets, wherever it lives. The package writes a one line stub with that file name at the project root (`#include "Assets/VFX/Standard Globals.cginc"`), which Unity's include search finds last, and a shader that uses a bare name reimports when its stub changes. Stubs are kept in step when an include is added, moved or deleted, and after a domain reload. A file next to the including shader still wins, and `#include "Assets/..."` paths work as before.
+
+Two includes with the same file name make a stub that stops compilation with an error naming both paths, and the console lists them. An include named like one of Unity's own (`UnityCG.cginc`) is never reachable by bare name, because Unity's version always wins; the console reports it and it needs renaming. A file at the root that the package did not generate is never overwritten or deleted.
+
+The stubs are generated, so add `/*.cginc`, `/*.hlsl` and `/*.glslinc` to the project's .gitignore.
+
 ## Licence
 
 MIT, see `LICENSE.md`. Third-party code is listed in `Third Party Notices.md`.
