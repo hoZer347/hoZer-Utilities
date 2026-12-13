@@ -17,7 +17,7 @@ Add OpenUPM as a scoped registry in `Packages/manifest.json`, then the package:
 ],
 "dependencies":
 {
-	"com.hozer.utilities": "2.2.0"
+	"com.hozer.utilities": "2.3.0"
 }
 ```
 
@@ -29,6 +29,7 @@ It then shows in the Package Manager under My Registries.
 - `Runtime/Attributes`: `Attribute<T>` fields and their modifiers.
 - `Runtime/Dialogue Manager`: a dialogue runner built on the state machine.
 - `Runtime/General`: `Duration`, `Gait`, `SpeedManager`, scene references.
+- `Runtime/Shader Globals`: `GlobalShaderSettings`, the global uniforms of your shader includes as one asset.
 - `Runtime/Sprite Manager`: a GPU sprite flipbook. See its README.
 - `Editor`: inspectors, the state machine monitor (Window > hoZer's Utilities > State Machines) and the Create menu templates.
 - `Editor/Script Style`: every script Unity creates comes out tab indented. Files from Unity's own Create menu templates use the Allman, comment-free versions in `Templates`.
@@ -49,6 +50,17 @@ State running = StaticStateMachine.Current;
 Every `IStateMachine` operation is there: `SetState`, `SetParallel`, `Push`, `PushFirst`, `PushParallel`, `PushParallelFirst`, `AddParallel`, `Proceed`, `Clear`, `Disable`, `Enable` and `Current`. The host only exists in play mode: outside it `Current` is null and the operations throw `InvalidOperationException`. `StaticStateMachine.Instance` is the host component, for its GameObject or coroutines.
 
 The host is a `StaticStateMachine` already in a scene when there is one, moved to DontDestroyOnLoad; any later one stands down. Otherwise it boots from a `Resources/StaticStateMachine` prefab when the project has one, else from a bare GameObject. Create it with Assets > Create > hoZer's Utilities > Static State Machine, or Create Prefab in Window > hoZer's Utilities > Static State Machine: both save it into a `Resources` folder in the selected Project folder, or `Assets/Resources` when nothing under Assets is selected. The entry greys out once one exists, and a console warning lists every path when two or more load as `Resources/StaticStateMachine`.
+
+## Global shader settings
+
+`GlobalShaderSettings` holds every global uniform declared in the shader includes (.cginc, .hlsl) you give it, and sets them with `Shader.SetGlobal*` in edit mode and play mode. Create it with Assets > Create > hoZer's Utilities > Global Shader Settings (select an include first to use it as the source), then add more includes in the inspector.
+
+```hlsl
+float _PixelSize = 6;
+float4 _Tint = float4(1, 1, 1, 1);
+```
+
+Each declaration becomes a row with the initialiser as its default and a reset button. Adding or removing a declaration updates the asset when the include is saved. `float`, `half`, `fixed`, `int`, `uint` and `bool` with an optional 2 to 4 suffix are read; `static`, `const`, arrays, matrices and textures are skipped, as is anything inside a function or struct. The asset must stay at `Resources/GlobalShaderSettings`, where it is applied before the first scene loads, and only one may exist.
 
 ## Licence
 

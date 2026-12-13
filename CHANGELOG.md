@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0] - 2026-12-12
+
+- Global Shader Settings: Assets > Create > hoZer's Utilities > Global Shader Settings creates `Resources/GlobalShaderSettings`, an asset listing every global uniform (`float`, `half`, `fixed`, `int`, `uint`, `bool` and their 2 to 4 component vectors) declared in the .cginc or .hlsl includes it points at. Adding `float _Foo = 3;` to an include makes `_Foo` appear with default 3, with no C# change.
+- Values are pushed with `Shader.SetGlobal*` in edit mode (on import, after a domain reload and on every inspector edit) and in play mode (before the first scene loads). Edited values survive an include being edited; each row has a reset button back to the include's default.
+- The Create entry greys out once one exists. Selecting an include first adds it as the source.
+- Create menu folder helpers moved to `ProjectFolders`, shared with the Static State Machine prefab.
+
 ## [2.2.0] - 2026-12-12
 
 - Every script Unity creates (Create menu, `ProjectWindowUtil.CreateScriptAssetWithContent`, `AssetDatabase.CreateAsset`) comes out tab indented, in every project using the package and every editor version.

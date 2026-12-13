@@ -1,8 +1,8 @@
 {
 	"name": "com.hozer.utilities",
-	"version": "2.2.0",
+	"version": "2.3.0",
 	"displayName": "hoZer's Utilities",
-	"description": "State machines, attributes and modifiers, a dialogue manager and a GPU sprite flipbook.",
+	"description": "State machines, attributes and modifiers, a dialogue manager, a GPU sprite flipbook and global shader settings read from shader includes.",
 	"unity": "6000.3",
 	"license": "MIT",
 	"keywords":
@@ -12,7 +12,9 @@
 		"modifiers",
 		"dialogue",
 		"sprite",
-		"flipbook"
+		"flipbook",
+		"shader globals",
+		"shader"
 	],
 	"author":
 	{
