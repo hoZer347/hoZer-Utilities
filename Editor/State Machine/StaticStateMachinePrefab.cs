@@ -13,8 +13,8 @@ namespace hoZer
 	{
 		#region Lookup
 
-		const string AssetsRoot      = "Assets";
-		const string ResourcesFolder = "Resources";
+		const string AssetsRoot      = ProjectFolders.AssetsRoot;
+		const string ResourcesFolder = ProjectFolders.ResourcesFolder;
 		const string Extension       = ".prefab";
 		const string SearchFilter    = StaticStateMachine.ResourcePath + " t:GameObject";
 		const int    DuplicateCount  = 2;
@@ -41,7 +41,7 @@ namespace hoZer
 		internal static bool IsHostPath(string path)
 		{
 			return Path.GetFileNameWithoutExtension(path) == StaticStateMachine.ResourcePath
-			       && Path.GetFileName(Path.GetDirectoryName(path)) == ResourcesFolder;
+			       && ProjectFolders.IsInResources(path);
 		}
 
 		#endregion
@@ -59,16 +59,7 @@ namespace hoZer
 		}
 
 		/// <summary>The selected Project folder, or the selected asset's folder, when it is under Assets; Assets otherwise, since a package folder is read-only once installed.</summary>
-		static public string TargetFolder()
-		{
-			string path = AssetDatabase.GetAssetPath(Selection.activeObject);
-
-			if (!string.IsNullOrEmpty(path)
-			    && !AssetDatabase.IsValidFolder(path))
-				path = Path.GetDirectoryName(path).Replace('\\', '/');
-
-			return IsInAssets(path) ? path : AssetsRoot;
-		}
+		static public string TargetFolder() => ProjectFolders.SelectedFolder();
 
 		internal static GameObject Create(string folder)
 		{
@@ -77,7 +68,7 @@ namespace hoZer
 			if (existing.Length > 0)
 				throw new InvalidOperationException($"{ResourcesFolder}/{StaticStateMachine.ResourcePath} already exists at {existing[0]}.");
 
-			if (!IsInAssets(folder))
+			if (!ProjectFolders.IsInAssets(folder))
 				throw new ArgumentException($"{folder} is not under {AssetsRoot}.", nameof(folder));
 
 			GameObject host = new(StaticStateMachine.ResourcePath);
@@ -88,31 +79,12 @@ namespace hoZer
 			{
 				return PrefabUtility.SaveAsPrefabAsset(
 					host,
-					$"{EnsureResources(folder)}/{StaticStateMachine.ResourcePath}{Extension}");
+					$"{ProjectFolders.EnsureResources(folder)}/{StaticStateMachine.ResourcePath}{Extension}");
 			}
 			finally
 			{
 				Object.DestroyImmediate(host);
 			};
-		}
-
-		static bool IsInAssets(string path)
-		{
-			return path == AssetsRoot
-			       || (path?.StartsWith($"{AssetsRoot}/", StringComparison.Ordinal) ?? false);
-		}
-
-		static string EnsureResources(string folder)
-		{
-			if (Path.GetFileName(folder) == ResourcesFolder)
-				return folder;
-
-			string resources = $"{folder}/{ResourcesFolder}";
-
-			if (!AssetDatabase.IsValidFolder(resources))
-				AssetDatabase.CreateFolder(folder, ResourcesFolder);
-
-			return resources;
 		}
 
 		#endregion
