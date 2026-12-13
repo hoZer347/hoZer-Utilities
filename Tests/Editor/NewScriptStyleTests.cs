@@ -183,7 +183,9 @@ namespace hoZer
 
 		static string StyledTemplate(string template)
 		{
-			return AssetDatabase.LoadAssetAtPath<TextAsset>($"{NewScriptStyle.TemplatesFolder}/{template}")?.text;
+			string content = AssetDatabase.LoadAssetAtPath<TextAsset>($"{NewScriptStyle.TemplatesFolder}/{template}")?.text;
+
+			return content != null ? Normalise(content) : null;
 		}
 
 		static void CreateFromTemplate(
