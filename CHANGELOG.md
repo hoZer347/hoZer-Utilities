@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.5.0] - 2026-12-13
+
+- Shader regions: `#pragma region` and `#pragma endregion` in a .shader no longer raise Unity's "Unrecognized #pragma directive" warning. Unity's pragma list is fixed, so a shader holding them is compiled again with those lines commented out, when the editor loads, after every asset refresh and whenever Unity logs the warning. Other warnings stay, with their line numbers.
+- Fixed: `PackagePath.FolderOf` threw `ArgumentOutOfRangeException` (breaking new script styling and the state Create menu) when the package assembly had been compiled at another location, such as after switching the manifest from a local folder to git. The folder is now found from the asset database.
+- The built-in include names are read once per domain instead of on every shader import and sync.
+
 ## [2.4.0] - 2026-12-13
 
 - Bare shader includes: `#include "Standard Globals.cginc"` in a .shader, .compute or .raytrace finds any .cginc, .hlsl or .glslinc under Assets by file name. The package writes a generated one line stub per include at the project root, and a shader reimports when a stub it uses changes.
