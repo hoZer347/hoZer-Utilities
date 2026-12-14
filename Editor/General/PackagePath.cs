@@ -1,15 +1,21 @@
+using System;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using UnityEditor.PackageManager;
-using UnityEngine;
+using UnityEditor;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 
 namespace hoZer
 {
 	public static class PackagePath
 	{
-		const string AssetsRoot = "Assets";
+		const string AssetsRoot         = "Assets";
+		const string NotFoundFormat     = "No asset named \"{0}\" under \"{1}\".";
+		const char   ForwardSlash       = '/';
+		const char   BackSlash          = '\\';
+
+		static readonly char[] Separators = { ForwardSlash, BackSlash };
 
 		public static string FolderOf([CallerFilePath] string file = "")
 		{
@@ -20,14 +26,48 @@ namespace hoZer
 			Assembly owner,
 			string file)
 		{
-			PackageInfo package = PackageInfo.FindForAssembly(owner);
-			string root      = package != null ? package.resolvedPath : Application.dataPath;
-			string assetRoot = package != null ? package.assetPath : AssetsRoot;
+			PackageInfo package   = PackageInfo.FindForAssembly(owner);
+			string      assetRoot = package?.assetPath ?? AssetsRoot;
+			string      fileName  = Path.GetFileName(file);
+			string[]    wanted    = file.Split(Separators);
 
-			string fullRoot = Path.GetFullPath(root).Replace('\\', '/');
-			string dir      = Path.GetDirectoryName(Path.GetFullPath(file)).Replace('\\', '/');
+			string best      = null;
+			int    bestScore = -1;
 
-			return assetRoot + dir.Substring(fullRoot.Length);
+			foreach (string guid in AssetDatabase.FindAssets(Path.GetFileNameWithoutExtension(fileName), new[] { assetRoot }))
+			{
+				string candidate = AssetDatabase.GUIDToAssetPath(guid);
+
+				if (!string.Equals(Path.GetFileName(candidate), fileName, StringComparison.OrdinalIgnoreCase))
+					continue;
+
+				int score = SharedTrailingSegments(candidate.Split(Separators), wanted);
+
+				if (score > bestScore)
+				{
+					best      = candidate;
+					bestScore = score;
+				};
+			};
+
+			if (best == null)
+				throw new FileNotFoundException(string.Format(NotFoundFormat, fileName, assetRoot), fileName);
+
+			return Path.GetDirectoryName(best).Replace(BackSlash, ForwardSlash);
+		}
+
+		static int SharedTrailingSegments(
+			string[] a,
+			string[] b)
+		{
+			int shared = 0;
+
+			while (shared < a.Length
+			       && shared < b.Length
+			       && string.Equals(a[a.Length - 1 - shared], b[b.Length - 1 - shared], StringComparison.OrdinalIgnoreCase))
+				shared++;
+
+			return shared;
 		}
 	};
 };
