@@ -28,6 +28,8 @@ namespace hoZer
 		static readonly string[] IncludeExtensions = { ".cginc", ".hlsl", ".glslinc" };
 		static readonly string[] ShaderExtensions  = { ".shader", ".compute", ".raytrace" };
 
+		static readonly Lazy<HashSet<string>> BuiltIn = new(ReadBuiltInNames);
+
 		static readonly Regex StubIncludeRegex = new(StubIncludePattern);
 		static readonly Regex StubErrorRegex   = new(StubErrorPattern);
 		static readonly Regex IncludeRegex     = new(IncludePattern, RegexOptions.Multiline);
@@ -128,8 +130,13 @@ namespace hoZer
 			return names;
 		}
 
-		/// <summary>The file names in Unity's own CGIncludes folder.</summary>
+		/// <summary>The file names in Unity's own CGIncludes folder, read once per domain. Callers must not change the set.</summary>
 		static public HashSet<string> BuiltInNames()
+		{
+			return BuiltIn.Value;
+		}
+
+		static HashSet<string> ReadBuiltInNames()
 		{
 			HashSet<string> names  = new(StringComparer.OrdinalIgnoreCase);
 			string          folder = Path.Combine(EditorApplication.applicationContentsPath, BuiltInFolder);
