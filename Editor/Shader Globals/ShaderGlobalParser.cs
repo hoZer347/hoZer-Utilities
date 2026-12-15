@@ -28,15 +28,25 @@ namespace hoZer
 		static readonly Regex BufferMacro    = new(BufferMacroPattern, RegexOptions.Compiled);
 		static readonly Regex Whitespace     = new(@"\s+", RegexOptions.Compiled);
 
-		/// <summary>Every global in <paramref name="source"/>, in file order. A name declared twice keeps the first.</summary>
-		static public List<ShaderGlobal> Parse(string source)
+		/// <summary>Every global in <paramref name="source"/>, in file order. A name declared twice keeps the first. Macros defined in <paramref name="includes"/>, the text of every file <paramref name="source"/> includes, are expanded too.</summary>
+		static public List<ShaderGlobal> Parse(
+			string source,
+			IEnumerable<string> includes = null)
 		{
 			List<ShaderGlobal> globals = new();
 
 			if (string.IsNullOrEmpty(source))
 				return globals;
 
-			foreach (string statement in Statements(BufferMacro.Replace(Directives(Comments(source)), ";")))
+			ShaderMacros macros = new();
+
+			if (includes != null)
+				foreach (string include in includes)
+					Directives(Comments(include), macros);
+
+			string code = macros.Expand(Directives(Comments(source), macros));
+
+			foreach (string statement in Statements(BufferMacro.Replace(code, ";")))
 				foreach (ShaderGlobal global in ParseStatement(statement))
 					if (globals.All(existing => existing.Name != global.Name))
 						globals.Add(global);
@@ -78,20 +88,34 @@ namespace hoZer
 			return text.ToString();
 		}
 
-		static string Directives(string source)
+		static string Directives(
+			string source,
+			ShaderMacros macros)
 		{
-			StringBuilder text         = new(source.Length);
-			bool          continuation = false;
+			StringBuilder text      = new(source.Length);
+			StringBuilder directive = new();
 
 			foreach (string line in source.Split('\n'))
 			{
 				string trimmed = line.TrimEnd('\r').TrimEnd();
 
-				if (continuation
-				    || trimmed.TrimStart().StartsWith('#'))
-					continuation = trimmed.EndsWith('\\');
-				else
+				if (directive.Length == 0
+				    && !trimmed.TrimStart().StartsWith('#'))
+				{
 					text.Append(trimmed).Append('\n');
+
+					continue;
+				};
+
+				bool continues = trimmed.EndsWith('\\');
+
+				directive.Append(continues ? trimmed[..^1] : trimmed).Append(' ');
+
+				if (continues)
+					continue;
+
+				macros.Add(directive.ToString());
+				directive.Clear();
 			};
 
 			return text.ToString();

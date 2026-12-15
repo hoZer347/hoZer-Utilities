@@ -211,7 +211,124 @@ namespace hoZer
 			Assert.AreEqual(2, Single("float _A = 2; // two\n").Default.x);
 		}
 
+		[Test]
+		public void FunctionMacroFromAnIncludeExpands()
+		{
+			ShaderGlobal global = Single("float4 _Tint = rgb(0.5f, 0.25f, 0.125f);", ColourText);
+
+			Assert.AreEqual(new Vector4(0.5f, 0.25f, 0.125f, 1), global.Default);
+		}
+
+		[Test]
+		public void FunctionMacroInTheSameFileExpands()
+		{
+			ShaderGlobal global = Single("#define rgba(r, g, b, a) float4(r, g, b, a)\nfloat4 _Tint = rgba(0.1, 0.2, 0.3, 0.4);");
+
+			Assert.AreEqual(new Vector4(0.1f, 0.2f, 0.3f, 0.4f), global.Default);
+		}
+
+		[Test]
+		public void ObjectMacroExpands()
+		{
+			Assert.AreEqual(PixelSizeDefault, Single("#define PIXELS 6\nfloat _PixelSize = PIXELS;").Default.x);
+		}
+
+		[Test]
+		public void MacrosExpandInsideMacros()
+		{
+			const string source =
+				"#define OPAQUE 1.0f\n"
+				+ "#define grey(v) rgb(v, v, v)\n"
+				+ "#define rgb(r, g, b) float4(r, g, b, OPAQUE)\n"
+				+ "float4 _Grey = grey((0.5f));\n";
+
+			Assert.AreEqual(new Vector4(0.5f, 0.5f, 0.5f, 1), Single(source).Default);
+		}
+
+		[Test]
+		public void ContinuedFunctionMacroExpands()
+		{
+			const string source =
+				"#define rgb(r, g, b) \\\n\tfloat4(r, g, b, 1)\n"
+				+ "float4 _Tint = rgb(1, 2, 3);\n";
+
+			Assert.AreEqual(new Vector4(1, 2, 3, 1), Single(source).Default);
+		}
+
+		[Test]
+		public void SelfReferentialMacroStopsExpanding()
+		{
+			const string source = "#define loop(x) loop(x)\n#define _A _A\nfloat _A = 2;\nfloat _B = loop(3);\n";
+
+			List<ShaderGlobal> globals = ShaderGlobalParser.Parse(source);
+
+			CollectionAssert.AreEqual(new[] { "_A", "_B" }, Names(globals));
+			Assert.AreEqual(2, globals[0].Default.x);
+			Assert.AreEqual(0, globals[1].Default.x);
+		}
+
+		[Test]
+		public void FunctionMacroWithTheWrongArgumentCountStaysUnexpanded()
+		{
+			Assert.AreEqual(Vector4.zero, Single("float4 _Tint = rgb(1, 2);", ColourText).Default);
+		}
+
+		[Test]
+		public void FunctionMacroNameWithoutCallStaysAName()
+		{
+			Assert.AreEqual(Vector4.zero, Single("float4 _Tint = rgb;", ColourText).Default);
+		}
+
+		[Test]
+		public void IncludesGiveMacrosButNoGlobals()
+		{
+			ShaderGlobal global = Single("float _A = 1;", "float _FromInclude = 2;\n#define UNUSED 3\n");
+
+			Assert.AreEqual("_A", global.Name);
+		}
+
+		[Test]
+		public void TrustNoonePaletteReadsItsColours()
+		{
+			const string palette =
+				"#ifndef TNO_PALETTE\n"
+				+ "#define TNO_PALETTE\n"
+				+ "\n"
+				+ "#include \"Colour.cginc\"\n"
+				+ "\n"
+				+ "float4 _Color01 = rgb(0.5029f, 0.2582f, 0.3050f);\n"
+				+ "float4 _Color02 = rgba(0.3095f, 0.0704f, 0.1683f, 0.5f);\n"
+				+ "\n"
+				+ "#endif\n";
+
+			List<ShaderGlobal> globals = ShaderGlobalParser.Parse(palette, new[] { ColourText });
+
+			CollectionAssert.AreEqual(new[] { "_Color01", "_Color02" }, Names(globals));
+			Assert.AreEqual(new Vector4(0.5029f, 0.2582f, 0.3050f, 1), globals[0].Default);
+			Assert.AreEqual(new Vector4(0.3095f, 0.0704f, 0.1683f, 0.5f), globals[1].Default);
+		}
+
 		#region Private Functionality
+
+		const string ColourText =
+			"#ifndef TNO_COLOUR\r\n"
+			+ "#define TNO_COLOUR\r\n"
+			+ "\r\n"
+			+ "#define rgba(r, g, b, a) float4(r, g, b, a)\r\n"
+			+ "#define rgb(r, g, b) float4(r, g, b, 1.0f)\r\n"
+			+ "\r\n"
+			+ "#endif\r\n";
+
+		static ShaderGlobal Single(
+			string source,
+			string include)
+		{
+			List<ShaderGlobal> globals = ShaderGlobalParser.Parse(source, new[] { include });
+
+			Assert.AreEqual(1, globals.Count, string.Join(", ", Names(globals)));
+
+			return globals[0];
+		}
 
 		static ShaderGlobal Single(string source)
 		{
