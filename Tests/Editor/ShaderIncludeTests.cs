@@ -192,6 +192,53 @@ namespace hoZer
 		}
 
 		[Test]
+		public void IncludedFilesFollowNestedIncludesBeforeTheirIncluder()
+		{
+			string root = Scratch();
+
+			WriteScratch(root, "Assets/Shaders/Test.shader", $"#include \"{OuterName}\"\n#include \"UnityCG.cginc\"\n#include \"../Local/Local.hlsl\"\n");
+			WriteScratch(root, $"Assets/Outer/{OuterName}", OuterText);
+			WriteScratch(root, $"Assets/Inner/{InnerName}", InnerText);
+			WriteScratch(root, "Assets/Local/Local.hlsl", string.Empty);
+
+			List<string> files = ShaderIncludeIndex.IncludedFiles(
+				root,
+				"Assets/Shaders/Test.shader",
+				ShaderIncludeIndex.Scan(root));
+
+			CollectionAssert.AreEqual(
+				new[] { $"Assets/Inner/{InnerName}", $"Assets/Outer/{OuterName}", "Assets/Local/Local.hlsl" },
+				files);
+		}
+
+		[Test]
+		public void IncludedFilesSurviveIncludeCyclesAndLeaveOutTheFileItself()
+		{
+			string root = Scratch();
+
+			WriteScratch(root, "Assets/A/Ping.cginc", "#include \"Pong.cginc\"\n");
+			WriteScratch(root, "Assets/B/Pong.cginc", "#include \"Ping.cginc\"\n");
+
+			List<string> files = ShaderIncludeIndex.IncludedFiles(
+				root,
+				"Assets/A/Ping.cginc",
+				ShaderIncludeIndex.Scan(root));
+
+			CollectionAssert.AreEqual(new[] { "Assets/B/Pong.cginc" }, files);
+		}
+
+		[Test]
+		public void IncludedFilesOfAMissingFileAreNone()
+		{
+			string root = Scratch();
+
+			CollectionAssert.IsEmpty(ShaderIncludeIndex.IncludedFiles(
+				root,
+				"Assets/Missing.cginc",
+				ShaderIncludeIndex.Scan(root)));
+		}
+
+		[Test]
 		public void BuiltInNamesHoldUnityCG()
 		{
 			CollectionAssert.Contains(

@@ -117,17 +117,33 @@ namespace hoZer
 			string assetPath,
 			Dictionary<string, List<string>> index)
 		{
-			HashSet<string> names   = new(StringComparer.OrdinalIgnoreCase);
-			HashSet<string> visited = new(StringComparer.OrdinalIgnoreCase);
+			HashSet<string> names = new(StringComparer.OrdinalIgnoreCase);
 
-			Visit(
+			Walk(
 				projectRoot,
-				ProjectRelative(projectRoot, Path.Combine(projectRoot, assetPath)),
+				assetPath,
 				index,
-				names,
-				visited);
+				names);
 
 			return names;
+		}
+
+		/// <summary>The project relative path of every project file the include or shader at <paramref name="assetPath"/> includes, directly or through another, each once and after the files it includes.</summary>
+		static public List<string> IncludedFiles(
+			string projectRoot,
+			string assetPath,
+			Dictionary<string, List<string>> index)
+		{
+			List<string> files = Walk(
+				projectRoot,
+				assetPath,
+				index,
+				new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+
+			if (files.Count > 0)
+				files.RemoveAt(files.Count - 1);
+
+			return files;
 		}
 
 		/// <summary>The file names in Unity's own CGIncludes folder, read once per domain. Callers must not change the set.</summary>
@@ -150,12 +166,32 @@ namespace hoZer
 			return names;
 		}
 
+		static List<string> Walk(
+			string projectRoot,
+			string assetPath,
+			Dictionary<string, List<string>> index,
+			HashSet<string> names)
+		{
+			List<string> files = new();
+
+			Visit(
+				projectRoot,
+				ProjectRelative(projectRoot, Path.Combine(projectRoot, assetPath)),
+				index,
+				names,
+				new HashSet<string>(StringComparer.OrdinalIgnoreCase),
+				files);
+
+			return files;
+		}
+
 		static void Visit(
 			string projectRoot,
 			string relativePath,
 			Dictionary<string, List<string>> index,
 			HashSet<string> names,
-			HashSet<string> visited)
+			HashSet<string> visited,
+			List<string> files)
 		{
 			string fullPath = Path.Combine(projectRoot, relativePath);
 
@@ -177,8 +213,11 @@ namespace hoZer
 						target,
 						index,
 						names,
-						visited);
+						visited,
+						files);
 			};
+
+			files.Add(relativePath);
 		}
 
 		static string ResolveBare(
