@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.6.0] - 2026-12-14
+
+- Global Shader Settings: initialisers expand `#define` macros, object-like and function-like, so `float4 _Tint = rgb(0.5, 0.25, 0.1);` reads its colour. Macros come from the include and every project include it pulls in, found the way bare shader includes are, and saving any include refreshes the settings.
+
 ## [2.5.0] - 2026-12-13
 
 - Shader regions: `#pragma region` and `#pragma endregion` in a .shader no longer raise Unity's "Unrecognized #pragma directive" warning. Unity's pragma list is fixed, so a shader holding them is compiled again with those lines commented out, when the editor loads, after every asset refresh and whenever Unity logs the warning. Other warnings stay, with their line numbers.

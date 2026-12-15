@@ -60,7 +60,7 @@ float _PixelSize = 6;
 float4 _Tint = float4(1, 1, 1, 1);
 ```
 
-Each declaration becomes a row with the initialiser as its default and a reset button. Adding or removing a declaration updates the asset when the include is saved. `float`, `half`, `fixed`, `int`, `uint` and `bool` with an optional 2 to 4 suffix are read; `static`, `const`, arrays, matrices and textures are skipped, as is anything inside a function or struct. The asset must stay at `Resources/GlobalShaderSettings`, where it is applied before the first scene loads, and only one may exist.
+Each declaration becomes a row with the initialiser as its default and a reset button. Adding or removing a declaration updates the asset when the include is saved. `float`, `half`, `fixed`, `int`, `uint` and `bool` with an optional 2 to 4 suffix are read; `static`, `const`, arrays, matrices and textures are skipped, as is anything inside a function or struct. Initialisers may use `#define` macros, object-like or function-like (`#define rgb(r, g, b) float4(r, g, b, 1)`), from the include itself or any project include it pulls in; editing one of those refreshes the asset too. The asset must stay at `Resources/GlobalShaderSettings`, where it is applied before the first scene loads, and only one may exist.
 
 ## Bare shader includes
 
