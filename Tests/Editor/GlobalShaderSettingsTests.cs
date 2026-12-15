@@ -19,6 +19,8 @@ namespace hoZer
 		const string SecondFolder    = "Second";
 		const string IncludeFile     = "Test Globals.cginc";
 		const string IncludePath     = TestFolder + "/" + IncludeFile;
+		const string MacroFile       = "Test Macros.cginc";
+		const string MacroPath       = TestFolder + "/" + MacroFile;
 		const string SettingsFile    = GlobalShaderSettings.ResourcePath + ".asset";
 		const string MenuEntry       = "Assets/Create/hoZer's Utilities/Global Shader Settings";
 		const string ValuesProperty  = "m_globals";
@@ -28,6 +30,7 @@ namespace hoZer
 		const string IntegerName = "_GssTestInteger";
 		const string VectorName  = "_GssTestVector";
 		const string AddedName   = "_GssTestAdded";
+		const string MacroName   = "_GssTestMacro";
 
 		const float FloatDefault   = 6;
 		const float FloatEdited    = 8;
@@ -41,6 +44,8 @@ namespace hoZer
 			$"float {FloatName} = {FloatDefault};\n"
 			+ $"int {IntegerName} = {IntegerDefault};\n"
 			+ $"float3 {VectorName} = float3({VectorDefault.x}, {VectorDefault.y}, {VectorDefault.z});\n";
+
+		static readonly string MacroInclude = $"#include \"{MacroFile}\"\nfloat4 {MacroName} = rgb(0.25, 0.5, 0.75);\n";
 
 		[SetUp]
 		public void SetUp()
@@ -225,6 +230,51 @@ namespace hoZer
 
 			Assert.AreEqual(FloatDefault, settings.Find(FloatName).Default.x);
 			Assert.IsNotNull(settings.Find(AddedName));
+		}
+
+		[Test]
+		public void MacrosFromAnIncludedFileGiveTheDefault()
+		{
+			WriteMacros(MacroText(1));
+			WriteInclude(MacroInclude);
+
+			GlobalShaderSettings settings = CreateWithInclude();
+
+			Assert.AreEqual(MacroDefault(1), settings.Find(MacroName).Default);
+			Assert.AreEqual(MacroDefault(1), Shader.GetGlobalVector(MacroName));
+		}
+
+		[Test]
+		public void EditingAnIncludedFileRefreshes()
+		{
+			WriteMacros(MacroText(1));
+			WriteInclude(MacroInclude);
+
+			GlobalShaderSettings settings = CreateWithInclude();
+
+			WriteMacros(MacroText(0.5f));
+
+			Assert.AreEqual(MacroDefault(0.5f), settings.Find(MacroName).Default);
+		}
+
+		#endregion
+
+		#region Macro Files
+
+		static string MacroText(float alpha)
+		{
+			return $"#define rgb(r, g, b) float4(r, g, b, {alpha.ToString(System.Globalization.CultureInfo.InvariantCulture)})\n";
+		}
+
+		static Vector4 MacroDefault(float alpha)
+		{
+			return new Vector4(0.25f, 0.5f, 0.75f, alpha);
+		}
+
+		static void WriteMacros(string text)
+		{
+			File.WriteAllText(MacroPath, text);
+			AssetDatabase.ImportAsset(MacroPath, ImportAssetOptions.ForceSynchronousImport);
 		}
 
 		#endregion

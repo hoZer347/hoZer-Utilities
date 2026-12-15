@@ -42,7 +42,9 @@ namespace hoZer
 		/// <summary>Reads every source, rebuilds the globals and pushes them. Saves the asset and returns true when the globals changed.</summary>
 		static public bool Refresh(GlobalShaderSettings settings)
 		{
-			List<ShaderGlobal> parsed = new();
+			List<ShaderGlobal>               parsed      = new();
+			string                           projectRoot = Directory.GetParent(Application.dataPath).FullName;
+			Dictionary<string, List<string>> index       = null;
 
 			foreach (Object source in settings.Sources)
 			{
@@ -51,7 +53,17 @@ namespace hoZer
 				if (string.IsNullOrEmpty(path))
 					continue;
 
-				foreach (ShaderGlobal global in ShaderGlobalParser.Parse(File.ReadAllText(Path.GetFullPath(path))))
+				string text = File.ReadAllText(Path.GetFullPath(path));
+
+				if (ShaderIncludeIndex.ParseIncludes(text).Count > 0)
+					index ??= ShaderIncludeIndex.Scan(projectRoot);
+
+				IEnumerable<string> includes = index == null
+					? null
+					: ShaderIncludeIndex.IncludedFiles(projectRoot, path, index)
+						.Select(file => File.ReadAllText(Path.Combine(projectRoot, file)));
+
+				foreach (ShaderGlobal global in ShaderGlobalParser.Parse(text, includes))
 					if (parsed.All(existing => existing.Name != global.Name))
 						parsed.Add(global);
 			};
@@ -129,11 +141,13 @@ namespace hoZer
 			    && deleted.Length == 0)
 				return;
 
-			HashSet<string> changedPaths = new(imported.Concat(moved));
+			HashSet<string> changedPaths   = new(imported.Concat(moved));
+			bool            includeChanged = changedPaths.Concat(deleted).Concat(movedFrom).Any(ShaderIncludeIndex.IsIncludeFile);
 
 			foreach (GlobalShaderSettings settings in GlobalShaderSettingsSync.All())
 			{
-				if (changedPaths.Contains(AssetDatabase.GetAssetPath(settings))
+				if (includeChanged
+				    || changedPaths.Contains(AssetDatabase.GetAssetPath(settings))
 				    || settings.Sources.Any(source => source == null
 				                                      || changedPaths.Contains(AssetDatabase.GetAssetPath(source))))
 					GlobalShaderSettingsSync.Refresh(settings);
