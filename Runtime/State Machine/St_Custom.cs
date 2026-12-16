@@ -7,59 +7,53 @@ namespace hoZer
 	[Serializable, MovedFrom(false, sourceClassName: "CustomState")]
 	sealed public class St_Custom : State
 	{
-		TransitionHook _onEnter;
-		StateHook _onUpdate;
-		StateHook _onPhysics;
-		StateHook _onLateUpdate;
-		StateHook _onGizmos;
-		TransitionHook _onExit;
+		public Action onEnter = () => { };
+		public Action<State, State> onEnterWith = (lastState, state) => { };
+		public Action onUpdate = () => { };
+		public Action<State> onUpdateWith = state => { };
+		public Action onPhysics = () => { };
+		public Action<State> onPhysicsWith = state => { };
+		public Action onLateUpdate = () => { };
+		public Action<State> onLateUpdateWith = state => { };
+		public Action onGizmos = () => { };
+		public Action<State> onGizmosWith = state => { };
+		public Action onExit = () => { };
+		public Action<State, State> onExitWith = (nextState, state) => { };
 
-		public TransitionHook onEnter
+		public override void OnEnter(State lastState)
 		{
-			get => _onEnter ??= new();
-			set => onEnter.Set(value);
+			onEnter?.Invoke();
+			onEnterWith?.Invoke(lastState, this);
 		}
 
-		public StateHook onUpdate
+		public override void OnUpdate()
 		{
-			get => _onUpdate ??= new();
-			set => onUpdate.Set(value);
+			onUpdate?.Invoke();
+			onUpdateWith?.Invoke(this);
 		}
 
-		public StateHook onPhysics
+		public override void OnPhysics()
 		{
-			get => _onPhysics ??= new();
-			set => onPhysics.Set(value);
+			onPhysics?.Invoke();
+			onPhysicsWith?.Invoke(this);
 		}
 
-		public StateHook onLateUpdate
+		public override void OnLateUpdate()
 		{
-			get => _onLateUpdate ??= new();
-			set => onLateUpdate.Set(value);
+			onLateUpdate?.Invoke();
+			onLateUpdateWith?.Invoke(this);
 		}
 
-		public StateHook onGizmos
+		public override void OnGizmos()
 		{
-			get => _onGizmos ??= new();
-			set => onGizmos.Set(value);
+			onGizmos?.Invoke();
+			onGizmosWith?.Invoke(this);
 		}
 
-		public TransitionHook onExit
+		public override void OnExit(State nextState)
 		{
-			get => _onExit ??= new();
-			set => onExit.Set(value);
+			onExit?.Invoke();
+			onExitWith?.Invoke(nextState, this);
 		}
-
-		public override void OnEnter(State lastState) => _onEnter?.Invoke(lastState, this);
-
-		public override void OnUpdate() => _onUpdate?.Invoke(this);
-
-		public override void OnPhysics() => _onPhysics?.Invoke(this);
-
-		public override void OnLateUpdate() => _onLateUpdate?.Invoke(this);
-
-		public override void OnGizmos() => _onGizmos?.Invoke(this);
-
-		public override void OnExit(State nextState) => _onExit?.Invoke(nextState, this);
 	};
 };
