@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.8.0] - 2026-12-15
+
+- `State.Focus`: a plain `State` reaches its machine as a `StateMachineBase`, the new MonoBehaviour base every `StateMachine` derives from. `State<T>.Focus` still returns `T`. A plain `State` on a `NetStateMachine` gets null; use `State<T>` there.
+
 ## [2.7.0] - 2026-12-15
 
 - Breaking: `StaticStateMachine.Instance` is no longer public. Drive the machine through its static members; the host component is private to the class.
