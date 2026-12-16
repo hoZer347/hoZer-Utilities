@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.9.0] - 2026-12-16
+
+- Breaking: `CustomState` is renamed `St_Custom`, matching its file and the other states.
+
 ## [2.8.0] - 2026-12-15
 
 - `State.Focus`: a plain `State` reaches its machine as a `StateMachineBase`, the new MonoBehaviour base every `StateMachine` derives from. `State<T>.Focus` still returns `T`. A plain `State` on a `NetStateMachine` gets null; use `State<T>` there.
