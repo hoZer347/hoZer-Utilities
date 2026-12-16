@@ -37,20 +37,14 @@ It then shows in the Package Manager under My Registries.
 
 ## Custom state
 
-`St_Custom` is a state built from callbacks instead of a subclass. Each hook (`onEnter`, `onUpdate`, `onPhysics`, `onLateUpdate`, `onGizmos`, `onExit`) takes an `Action`, an `Action<State>` given the state itself, and for `onEnter` and `onExit` an `Action<State, State>` given the last or next state (null when there is none) and then itself. An unset hook does nothing.
+`St_Custom` is a state built from callbacks instead of a subclass. Each hook (`onEnter`, `onUpdate`, `onPhysics`, `onLateUpdate`, `onGizmos`, `onExit`) is an `Action`. Its `With` twin is given the state itself: `onUpdateWith` takes an `Action<State>`, and `onEnterWith` and `onExitWith` an `Action<State, State>` given the last or next state (null when there is none) and then itself. Both run, the plain one first. Every hook starts as an empty callback, and one set to null does nothing.
 
 ```csharp
-St_Custom state = new()
-{
-	onEnter = { (last, self) => Debug.Log(last) },
-	onUpdate = { () => Tick(), self => self.stateMachine.Proceed() },
-};
-
-state.onExit += () => Debug.Log("done");
-state.onUpdate = null;
+St_Custom state = StaticStateMachine.Push<St_Custom>();
+state.onEnter = () => SceneManager.LoadScene(path);
+state.onUpdate = () => StaticStateMachine.Proceed();
+state.onExitWith = (next, self) => Debug.Log(next);
 ```
-
-C# only lets `=` take a delegate value (a variable or `null`), not a bare lambda or method group, so add lambdas with `+=` or the `{ }` form in an initialiser.
 
 ## Static state machine
 
