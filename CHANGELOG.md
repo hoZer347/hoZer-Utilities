@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.13.0] - 2026-12-16
+
+- `DialogueManager.IsFinished` reads true once a dialogue reaches its end. Each `Begin` puts it back to false.
+- `Begin` during a running dialogue starts the new one straight away. The old run's queued states used to play first, and its end then stuck the new run.
+
 ## [2.12.0] - 2026-12-16
 
 - Breaking: `St_Custom` hooks are plain delegate fields again, so `=` takes bare lambdas: `onEnter = () => Load()`. Each hook is an `Action`, and its `With` twin gets the state: `onUpdateWith = self => ...`, `onEnterWith = (last, self) => ...`, `onExitWith = (next, self) => ...`. Both run, the plain one first. Every hook starts as an empty `() => { }` callback, and one set to null does nothing. `StateHook` and `TransitionHook` are gone.
