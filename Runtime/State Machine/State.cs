@@ -9,7 +9,7 @@ namespace hoZer
 	public class State<_Focus> : State
 		where _Focus : class, IStateMachine
 	{
-		protected _Focus Focus => stateMachine as _Focus;
+		protected new _Focus Focus => stateMachine as _Focus;
 	};
 
 	[Serializable]
@@ -18,6 +18,8 @@ namespace hoZer
 		[HideInInspector] public GameObject gameObject;
 		
 		public IStateMachine stateMachine;
+
+		protected StateMachineBase Focus => stateMachine as StateMachineBase;
 
 		#region Overrideables
 
