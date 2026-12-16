@@ -5,7 +5,7 @@ using UnityEngine;
 namespace hoZer
 {
 	[Serializable]
-	public class CustomState : State
+	public class St_Custom : State
 	{
 		public Action<State, State> onEnter;
 		public Action<State> onUpdate;
