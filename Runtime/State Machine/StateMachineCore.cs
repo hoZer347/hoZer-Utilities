@@ -23,6 +23,8 @@ namespace hoZer
 
 		State running;
 
+		State exiting;
+
 		float elapsedTime = 0f;
 
 		List<State> _stateQueue = new();
@@ -199,44 +201,75 @@ namespace hoZer
 
 		public State Proceed()
 		{
-			if (current is St_Parallel parallel
-			    && parallel.OnChildProceed())
-				return _stateQueue.Count > 0 ? _stateQueue.First() : null;
+			if (exiting != null)
+				return Head();
 
-			State nextState = _stateQueue.Count > 0 ? _stateQueue.First() : null;
+			if (current is St_Parallel parallel
+			    && parallel.Detach() is State finished)
+			{
+				Exit(finished, null);
+
+				if (parallel.SubStates.Count > 0)
+					return Head();
+			};
+
 			State previousState = current;
 
-			if (Current != null)
-				Current.OnExit(nextState);
+			if (previousState != null)
+				Exit(previousState, Head());
+
+			if (_stateQueue.Count == 0)
+			{
+				current = null;
+
+				return null;
+			};
+
+			State entering = _stateQueue[0];
+
+			_stateQueue.RemoveAt(0);
 
 #if UNITY_EDITOR
-			if (_stateQueue.Count > 0)
-				_stateStack.Enqueue((elapsedTime, _stateQueue.First()));
+			_stateStack.Enqueue((elapsedTime, entering));
 
 			if (_stateStack.Count > MaxSavedStates)
 				_stateStack.Dequeue();
 #endif
 
-			if (_stateQueue.Count > 0)
+			current = entering;
+			Bind(entering);
+
+			if (entering is St_Parallel enteringParallel)
+				foreach (var state in enteringParallel.SubStates)
+					Bind(state);
+
+			State caller = running;
+
+			running = entering;
+			entering.OnEnter(previousState);
+			Release(entering, caller);
+
+			return Head();
+		}
+
+		State Head() => _stateQueue.Count > 0 ? _stateQueue[0] : null;
+
+		void Exit(
+			State state,
+			State nextState)
+		{
+			State outer = exiting;
+
+			exiting = state;
+
+			try
 			{
-				current = _stateQueue.First();
-				Bind(current);
-
-				if (current is St_Parallel)
-					foreach (var state in (current as St_Parallel).SubStates)
-						Bind(state);
-
-				State entering = current;
-				State caller = running;
-
-				running = entering;
-				entering.OnEnter(previousState);
-				Release(entering, caller);
-
-				_stateQueue.RemoveAt(0);
+				state.OnExit(nextState);
+			}
+			finally
+			{
+				exiting = outer;
 			};
-
-			return _stateQueue.Count > 0 ? _stateQueue.First() : null;
 		}
 
 		public void Clear() => _stateQueue.Clear();
@@ -314,18 +347,16 @@ namespace hoZer
 				_active = caller;
 			}
 
-			public bool OnChildProceed()
+			public State Detach()
 			{
 				if (_active == null
 				    || !_subStates.Remove(_active))
-					return false;
+					return null;
 
 				State finished = _active;
 				_active = null;
 
-				finished.OnExit(null);
-
-				return _subStates.Count > 0;
+				return finished;
 			}
 
 			public override void OnEnter(State lastState)

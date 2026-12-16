@@ -148,11 +148,9 @@ namespace hoZer
 			manager.Begin(Paused);
 			manager.Begin(Second);
 			manager.Proceed();
-
-			State end = manager.Current;
 			manager.Proceed();
 
-			Assert.AreSame(end, manager.Current);
+			Assert.IsNull(manager.Current);
 		}
 
 		void Finish()
