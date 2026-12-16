@@ -35,6 +35,23 @@ It then shows in the Package Manager under My Registries.
 - `Editor/Script Style`: every script Unity creates comes out tab indented. Files from Unity's own Create menu templates use the Allman, comment-free versions in `Templates`.
 - `Tests/Editor` and `Tests/Runtime`: EditMode and PlayMode tests. List the package under `testables` in `Packages/manifest.json` to run them.
 
+## Custom state
+
+`St_Custom` is a state built from callbacks instead of a subclass. Each hook (`onEnter`, `onUpdate`, `onPhysics`, `onLateUpdate`, `onGizmos`, `onExit`) takes an `Action`, an `Action<State>` given the state itself, and for `onEnter` and `onExit` an `Action<State, State>` given the last or next state (null when there is none) and then itself. An unset hook does nothing.
+
+```csharp
+St_Custom state = new()
+{
+	onEnter = { (last, self) => Debug.Log(last) },
+	onUpdate = { () => Tick(), self => self.stateMachine.Proceed() },
+};
+
+state.onExit += () => Debug.Log("done");
+state.onUpdate = null;
+```
+
+C# only lets `=` take a delegate value (a variable or `null`), not a bare lambda or method group, so add lambdas with `+=` or the `{ }` form in an initialiser.
+
 ## Static state machine
 
 `StaticStateMachine` is one machine for the whole game, hosted on a DontDestroyOnLoad object: one placed in a scene, or one it creates on first use. Drive it through its static members:
