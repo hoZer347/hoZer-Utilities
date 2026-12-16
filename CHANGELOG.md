@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.12.0] - 2026-12-16
+
+- Breaking: `St_Custom` hooks are plain delegate fields again, so `=` takes bare lambdas: `onEnter = () => Load()`. Each hook is an `Action`, and its `With` twin gets the state: `onUpdateWith = self => ...`, `onEnterWith = (last, self) => ...`, `onExitWith = (next, self) => ...`. Both run, the plain one first. Every hook starts as an empty `() => { }` callback, and one set to null does nothing. `StateHook` and `TransitionHook` are gone.
+
 ## [2.11.0] - 2026-12-16
 
 - Scenes, prefabs and assets that saved a `CustomState` in a `StateReference` load it as `St_Custom` again; 2.9.0 left them null.
