@@ -9,12 +9,12 @@ using UnityEngine;
 namespace hoZer
 {
 	/// <summary>Inspector shared by every machine base; a new base subclasses this and names itself in <see cref="MachineBase"/>.</summary>
-	[CustomEditor(typeof(StateMachine), true)]
+	[CustomEditor(typeof(StateMachineBase), true)]
 	[CanEditMultipleObjects]
 	public class StateMachineEditor : Editor
 	{
 		/// <summary>Fields declared on it and above are drawn as machine fields; the rest as subclass fields.</summary>
-		protected virtual Type MachineBase => typeof(StateMachine);
+		protected virtual Type MachineBase => typeof(StateMachineBase);
 
 		HashSet<string> _baseFields;
 

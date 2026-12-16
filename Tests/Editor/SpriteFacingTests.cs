@@ -278,7 +278,7 @@ namespace hoZer
 			fields.FindProperty(StartStateField).managedReferenceValue = new St_Sf_Idle();
 			fields.FindProperty(ViewField).objectReferenceValue = camera;
 			fields.ApplyModifiedPropertiesWithoutUndo();
-			typeof(StateMachine).GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(rig, null);
+			typeof(StateMachineBase).GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(rig, null);
 
 			return rig;
 		}

@@ -34,7 +34,7 @@ namespace hoZer
 		public void TheBaseMachineDeclaresEveryMessage()
 		{
 			foreach (string message in Messages)
-				Assert.IsNotNull(typeof(StateMachine).GetMethod(message, Declared, null, Type.EmptyTypes, null), message);
+				Assert.IsNotNull(typeof(StateMachineBase).GetMethod(message, Declared, null, Type.EmptyTypes, null), message);
 		}
 
 		static IEnumerable<Type> Machines()
@@ -49,7 +49,7 @@ namespace hoZer
 		{
 			for (Type parent = type.BaseType; parent != null; parent = parent.BaseType)
 			{
-				if (parent == typeof(StateMachine)
+				if (parent == typeof(StateMachineBase)
 				    || parent.FullName == "hoZer.NetStateMachine")
 					return true;
 			};
