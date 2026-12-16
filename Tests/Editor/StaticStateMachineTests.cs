@@ -160,8 +160,24 @@ namespace hoZer
 		{
 			InstanceField.SetValue(null, null);
 
-			Assert.IsNull(StaticStateMachine.Instance);
 			Assert.IsNull(StaticStateMachine.Current);
+			Assert.IsNull(InstanceField.GetValue(null));
+		}
+
+		[Test]
+		public void TheHostIsNotPublic()
+		{
+			const BindingFlags AnyPublic = BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance;
+
+			Assert.IsNull(typeof(StaticStateMachine).GetProperty(InstanceName, AnyPublic));
+			Assert.IsEmpty(typeof(StaticStateMachine).GetFields(AnyPublic).Where(static field => field.FieldType == typeof(StaticStateMachine)));
+			Assert.IsEmpty(typeof(StaticStateMachine).GetProperties(AnyPublic).Where(static property => property.PropertyType == typeof(StaticStateMachine)));
+		}
+
+		[Test]
+		public void TheWindowShowsTheHostWhilePlaying()
+		{
+			Assert.AreSame(host, StaticStateMachineWindow.Target(true));
 		}
 
 		[Test]
@@ -209,6 +225,8 @@ namespace hoZer
 					               .SequenceEqual(operation.GetParameters().Select(static p => p.ParameterType.Name)));
 
 		static St_Test_Record Record(string name) => new() { Name = name };
+
+		const string InstanceName = "Instance";
 
 		static readonly FieldInfo InstanceField = typeof(StaticStateMachine).GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic);
 

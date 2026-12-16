@@ -38,9 +38,7 @@ namespace hoZer
 
 		void OnGUI()
 		{
-			UnityEngine.Object target = Application.isPlaying
-				? StaticStateMachine.Instance
-				: Prefab()?.GetComponent<StaticStateMachine>();
+			UnityEngine.Object target = Target(Application.isPlaying);
 
 			DrawDuplicates();
 
@@ -135,6 +133,10 @@ namespace hoZer
 
 			Repaint();
 		}
+
+		internal static StaticStateMachine Target(bool playing) => playing
+			? FindAnyObjectByType<StaticStateMachine>()
+			: Prefab()?.GetComponent<StaticStateMachine>();
 
 		static GameObject Prefab() => Resources.Load<GameObject>(StaticStateMachine.ResourcePath);
 	};

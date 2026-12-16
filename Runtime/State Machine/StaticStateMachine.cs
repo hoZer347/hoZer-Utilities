@@ -26,8 +26,8 @@ namespace hoZer
 
 		static StaticStateMachine _instance;
 
-		/// <summary>The live host component: one already in a scene, else spawned on demand so a call before the boot hook still works. Null outside play mode. Use the static members to drive the machine.</summary>
-		static public StaticStateMachine Instance
+		// The live host: one already in a scene, else spawned on demand so a call before the boot hook still works. Null outside play mode.
+		static StaticStateMachine Instance
 		{
 			get
 			{

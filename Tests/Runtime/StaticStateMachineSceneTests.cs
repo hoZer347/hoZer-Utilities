@@ -30,13 +30,13 @@ namespace hoZer
 		[UnityTest]
 		public IEnumerator APlacedHostWithOneRunningStandsDown()
 		{
-			StaticStateMachine running = StaticStateMachine.Instance;
+			StaticStateMachine running = Running();
 
 			StaticStateMachine placed = Place();
 
 			yield return null;
 
-			Assert.AreSame(running, StaticStateMachine.Instance);
+			Assert.AreSame(running, Running());
 			Assert.IsTrue(placed == null);
 			Assert.AreEqual(1, Object.FindObjectsByType<StaticStateMachine>(FindObjectsSortMode.None).Length);
 		}
@@ -50,13 +50,13 @@ namespace hoZer
 
 			StaticStateMachine placed = Place(m_parent.transform);
 
-			Assert.AreSame(placed, StaticStateMachine.Instance);
+			Assert.AreSame(placed, Running());
 			Assert.IsNull(placed.transform.parent);
 			Assert.AreEqual(DontDestroyScene, placed.gameObject.scene.name);
 		}
 
 		[UnityTest]
-		public IEnumerator InstanceUsesAHostAlreadyInTheSceneRatherThanSpawning()
+		public IEnumerator AStaticCallUsesAHostAlreadyInTheSceneRatherThanSpawning()
 		{
 			yield return RemoveRunningHost();
 
@@ -64,7 +64,7 @@ namespace hoZer
 
 			InstanceField.SetValue(null, null);
 
-			Assert.AreSame(placed, StaticStateMachine.Instance);
+			Assert.AreSame(placed, Running());
 			Assert.AreEqual(1, Object.FindObjectsByType<StaticStateMachine>(FindObjectsSortMode.None).Length);
 		}
 
@@ -78,11 +78,17 @@ namespace hoZer
 			return m_placed.AddComponent<StaticStateMachine>();
 		}
 
+		// Any static call boots the host; the field then holds it.
+		static StaticStateMachine Running()
+		{
+			_ = StaticStateMachine.Current;
+
+			return (StaticStateMachine)InstanceField.GetValue(null);
+		}
+
 		static IEnumerator RemoveRunningHost()
 		{
-			StaticStateMachine running = StaticStateMachine.Instance;
-
-			Object.Destroy(running.gameObject);
+			Object.Destroy(Running().gameObject);
 
 			yield return null;
 		}

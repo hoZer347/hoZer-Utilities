@@ -57,6 +57,14 @@ namespace hoZer
 		}
 
 		[Test]
+		public void TheWindowShowsThePrefabWhileEditing()
+		{
+			GameObject prefab = StaticStateMachinePrefab.Create(TestFolder);
+
+			Assert.AreSame(prefab.GetComponent<StaticStateMachine>(), StaticStateMachineWindow.Target(false));
+		}
+
+		[Test]
 		public void CreateInAResourcesFolderUsesIt()
 		{
 			string resources = CreateFolder(TestFolder, ResourcesFolder);
