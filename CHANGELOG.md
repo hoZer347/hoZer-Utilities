@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.7.0] - 2026-12-15
+
+- Breaking: `StaticStateMachine.Instance` is no longer public. Drive the machine through its static members; the host component is private to the class.
+
 ## [2.6.0] - 2026-12-14
 
 - Global Shader Settings: initialisers expand `#define` macros, object-like and function-like, so `float4 _Tint = rgb(0.5, 0.25, 0.1);` reads its colour. Macros come from the include and every project include it pulls in, found the way bare shader includes are, and saving any include refreshes the settings.
