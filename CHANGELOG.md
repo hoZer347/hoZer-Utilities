@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.14.0] - 2026-12-16
+
+- `DialogueManager` streams a space and goes straight on to the next character, with no wait after it, including across a rich text tag. `StreamNext` reveals and voices one step of the stream.
+
 ## [2.13.0] - 2026-12-16
 
 - `DialogueManager.IsFinished` reads true once a dialogue reaches its end. Each `Begin` puts it back to false.
