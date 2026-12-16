@@ -92,6 +92,30 @@ namespace hoZer.Dialogue
 			return Shown > 0 ? info.characterInfo[Shown - 1].character : '\0';
 		}
 
+		const char Space = ' ';
+
+		/// <summary>The last character shown is a space with more to follow, so the next one streams without a wait.</summary>
+		bool AtSpace =>
+			_dialogueBox != null
+			&& Shown > 0
+			&& Shown < _dialogueBox.textInfo.characterCount
+			&& _dialogueBox.textInfo.characterInfo[Shown - 1].character == Space;
+
+		/// <summary>Streams and voices the next character. A space streams like any other but holds no wait, so the one after it follows at once.</summary>
+		public void StreamNext()
+		{
+			do
+				Speak(Show(Shown + 1));
+			while (AtSpace);
+		}
+
+		/// <summary>Streams on at once when the last segment ended on a space, so a tag after a space never brings back the wait.</summary>
+		public void StreamPastSpace()
+		{
+			if (AtSpace)
+				StreamNext();
+		}
+
 		/// <summary>Empties the box and puts the stream back at the start. Every emptying goes through here, or the reveal is counting characters that are gone.</summary>
 		public void Blank()
 		{

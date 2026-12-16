@@ -19,6 +19,8 @@ namespace hoZer.Dialogue
 
 			// Laid out whole before the first letter shows, so no word re-wraps as it grows.
 			end = Focus.Lay(text);
+
+			Focus.StreamPastSpace();
 		}
 
 		public override void OnUpdate()
@@ -29,7 +31,7 @@ namespace hoZer.Dialogue
 			{
 				duration.Reset(Focus.textSpeed);
 
-				Focus.Speak(Focus.Show(Focus.Shown + 1)); // Banjo-Kazooie-style pitched blip per character
+				Focus.StreamNext();
 			};
 
 			// Off by default: a line types itself out, so nobody skips one they meant to read.
