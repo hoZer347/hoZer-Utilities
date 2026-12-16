@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.15.0] - 2026-12-16
+
+- `Proceed()` with nothing queued exits the current state once and leaves the machine with no state (`Current` is null). The state used to get `OnExit` but stay current, so it kept updating and was exited again on every later `Proceed()`.
+- A parallel group whose states have all proceeded exits too, instead of staying current with nothing in it.
+- `Proceed()` from inside an `OnExit` no longer exits the same state again; the outer `Proceed()` enters whatever is first in the queue once `OnExit` returns, so `SetState` or `Push` there routes the machine.
+- A state is taken off the queue before its `OnEnter`, so `PushFirst` there queues behind it and `Proceed()` there moves on once.
+
 ## [2.14.0] - 2026-12-16
 
 - `DialogueManager` streams a space and goes straight on to the next character, with no wait after it, including across a rich text tag. `StreamNext` reveals and voices one step of the stream.
