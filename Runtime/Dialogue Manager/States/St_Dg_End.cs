@@ -12,6 +12,7 @@ namespace hoZer.Dialogue
 			base.OnEnter(lastState);
 
 			Focus.Blank();
+			Focus.IsFinished = true;
 		}
 	};
 };

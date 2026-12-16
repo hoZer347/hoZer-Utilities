@@ -113,12 +113,17 @@ namespace hoZer.Dialogue
 		// Begin() ensures this itself, so callers never wait on it.
 		public bool IsReady { get; private set; }
 
+		/// <summary>Whether the dialogue has reached its end. Every Begin puts it back to false.</summary>
+		public bool IsFinished { get; internal set; }
+
 		// OnStart may run a frame later; this stops it re-queueing over a manual start.
 		bool _begun;
 
 		// Re-fills the queue every call, so the full text streams however the last run left it.
 		public void Begin()
 		{
+			IsFinished = false;
+
 			Build();
 			if (!IsReady) return;
 
@@ -198,6 +203,8 @@ namespace hoZer.Dialogue
 		// Streams one arbitrary line rather than the assigned script; same parse, same bindings.
 		public void Begin(string text)
 		{
+			IsFinished = false;
+
 			Build();
 			if (!IsReady) return;
 
@@ -278,7 +285,8 @@ namespace hoZer.Dialogue
 			_textSpeed = _startingTextSpeed;
 			if (_startingTMPFont != null) _dialogueBox.font = _startingTMPFont;
 
-			Clear();
+			base.Clear();
+			Blank();
 
 			foreach (string split in Tokens(text))
 			{

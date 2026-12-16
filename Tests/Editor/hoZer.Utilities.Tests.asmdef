@@ -6,6 +6,7 @@
 		"hoZer.Utilities",
 		"hoZer.Utilities.Editor",
 		"FishNet.Runtime",
+		"Unity.TextMeshPro",
 		"UnityEngine.TestRunner",
 		"UnityEditor.TestRunner"
 	],
