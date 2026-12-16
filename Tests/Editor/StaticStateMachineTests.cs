@@ -93,6 +93,28 @@ namespace hoZer
 		}
 
 		[Test]
+		public void TypedPushParallelQueuesTheCreatedStatesOnTheHost()
+		{
+			(St_Test_Record record, St_Test_Count count) = StaticStateMachine.PushParallel<St_Test_Record, St_Test_Count>();
+
+			CollectionAssert.AreEqual(new State[] { record, count }, StateMachineCore.SubStatesOf(host.Inspect.Queued.Single()));
+		}
+
+		[Test]
+		public void TypedPushParallelTakesPassedStatesAfterTheCreatedOnes()
+		{
+			St_Test_Record passed = Record("p");
+
+			(St_Test_Count made, State same) = StaticStateMachine.PushParallel<St_Test_Count>(passed);
+			StaticStateMachine.Proceed();
+
+			Assert.AreSame(passed, same);
+			Assert.AreSame(host, made.stateMachine);
+			Assert.AreSame(host, passed.stateMachine);
+			CollectionAssert.AreEqual(new State[] { made, passed }, StateMachineCore.SubStatesOf(StaticStateMachine.Current));
+		}
+
+		[Test]
 		public void PushParallelFirstQueuesAGroupNext()
 		{
 			StaticStateMachine.Push<St_Test_Record>();
@@ -215,18 +237,33 @@ namespace hoZer
 			Assert.IsNotNull(typeof(StaticStateMachine).GetProperty(nameof(IStateMachine.Current), BindingFlags.Public | BindingFlags.Static));
 		}
 
-		static bool HasStaticTwin(MethodInfo operation)
+		[Test]
+		public void EveryTypedPushParallelIsStatic()
+		{
+			MethodInfo[] operations = typeof(PushParallelExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static);
+
+			Assert.IsNotEmpty(operations);
+
+			foreach (MethodInfo operation in operations)
+				Assert.IsTrue(HasStaticTwin(operation, ExtensionReceiver), operation.ToString());
+		}
+
+		static bool HasStaticTwin(
+			MethodInfo operation,
+			int skipped = 0)
 			=> typeof(StaticStateMachine)
 				.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
 				.Any(method => method.Name == operation.Name
 				               && method.ReturnType.Name == operation.ReturnType.Name
 				               && method.GetGenericArguments().Length == operation.GetGenericArguments().Length
 				               && method.GetParameters().Select(static p => p.ParameterType.Name)
-					               .SequenceEqual(operation.GetParameters().Select(static p => p.ParameterType.Name)));
+					               .SequenceEqual(operation.GetParameters().Skip(skipped).Select(static p => p.ParameterType.Name)));
 
 		static St_Test_Record Record(string name) => new() { Name = name };
 
 		const string InstanceName = "Instance";
+
+		const int ExtensionReceiver = 1;
 
 		static readonly FieldInfo InstanceField = typeof(StaticStateMachine).GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic);
 
