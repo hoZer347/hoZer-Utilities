@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.0] - 2026-12-16
+
+- Scenes, prefabs and assets that saved a `CustomState` in a `StateReference` load it as `St_Custom` again; 2.9.0 left them null.
+- `St_Custom` hooks take an `Action`, an `Action<State>` (the state itself) or, for `onEnter` and `onExit`, an `Action<State, State>` (the last or next state, null when there is none, then itself). Add them with `+=`, remove them with `-=`, or list them in an initialiser: `new St_Custom { onUpdate = { () => Tick(), self => self.stateMachine.Proceed() } }`. `=` takes a delegate value or `null` to clear.
+- Breaking: a bare lambda or method group can no longer be assigned with `=` (CS1660 and CS0428: C# can't convert either to a non-delegate type); use `+=` or the initialiser form. A hook is invoked with `.Invoke(...)` rather than called directly, and never reads as null. `St_Custom` is now sealed.
+- `St_Custom` gains `onLateUpdate` and `onGizmos`. A hook left unset or set to null does nothing instead of throwing `NullReferenceException`, including on instances Unity deserialises.
+
 ## [2.10.0] - 2026-12-16
 
 - `PushParallel<A, B>()`, up to four type arguments, creates the states, queues them as one parallel group and returns them as a typed tuple to set up before they enter. States already made can follow as arguments, `PushParallel<A>(made)`, and come back after the created ones as `State`. On every machine, `StaticStateMachine` and inside a `State`.
