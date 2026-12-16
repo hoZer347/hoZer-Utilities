@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.10.0] - 2026-12-16
+
+- `PushParallel<A, B>()`, up to four type arguments, creates the states, queues them as one parallel group and returns them as a typed tuple to set up before they enter. States already made can follow as arguments, `PushParallel<A>(made)`, and come back after the created ones as `State`. On every machine, `StaticStateMachine` and inside a `State`.
+
 ## [2.9.0] - 2026-12-16
 
 - Breaking: `CustomState` is renamed `St_Custom`, matching its file and the other states.
