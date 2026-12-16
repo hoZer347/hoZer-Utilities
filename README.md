@@ -47,6 +47,17 @@ StaticStateMachine.Proceed();
 State running = StaticStateMachine.Current;
 ```
 
+`PushParallel` also takes the states to create as type arguments and returns them typed, so they can be set up before the group enters on `Proceed`. States already made go in as arguments and come back after the created ones, as `State`: C# cannot infer some type arguments and not others. Up to four states, at least one created:
+
+```csharp
+var (fadeOut, musicFade) = StaticStateMachine.PushParallel<St_Fade, St_Custom>();
+fadeOut.Duration = 0.5f;
+
+var (fadeIn, music) = StaticStateMachine.PushParallel<St_Fade>(musicState);
+```
+
+Any machine has the same overloads, and a `State` reaches them through its own `PushParallel`.
+
 Every `IStateMachine` operation is there: `SetState`, `SetParallel`, `Push`, `PushFirst`, `PushParallel`, `PushParallelFirst`, `AddParallel`, `Proceed`, `Clear`, `Disable`, `Enable` and `Current`. The host only exists in play mode: outside it `Current` is null and the operations throw `InvalidOperationException`.
 
 The host is a `StaticStateMachine` already in a scene when there is one, moved to DontDestroyOnLoad; any later one stands down. Otherwise it boots from a `Resources/StaticStateMachine` prefab when the project has one, else from a bare GameObject. Create it with Assets > Create > hoZer's Utilities > Static State Machine, or Create Prefab in Window > hoZer's Utilities > Static State Machine: both save it into a `Resources` folder in the selected Project folder, or `Assets/Resources` when nothing under Assets is selected. The entry greys out once one exists, and a console warning lists every path when two or more load as `Resources/StaticStateMachine`.
