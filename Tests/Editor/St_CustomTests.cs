@@ -35,39 +35,37 @@ namespace hoZer
 		#region Arity
 
 		[Test]
-		public void EnterTakesEveryArity()
+		public void EnterRunsThePlainHookThenItsTwin()
 		{
 			St_Custom state = new();
 			St_Custom last = new();
-			state.onEnter += () => log.Add("none");
-			state.onEnter += self => log.Add(Is(self, state, "self"));
-			state.onEnter += (other, self) => log.Add($"{Is(other, last, "other")} {Is(self, state, "self")}");
+			state.onEnter = () => log.Add("none");
+			state.onEnterWith = (other, self) => log.Add($"{Is(other, last, "other")} {Is(self, state, "self")}");
 
 			state.OnEnter(last);
 
-			CollectionAssert.AreEqual(new[] { "none", "self", "other self" }, log);
+			CollectionAssert.AreEqual(new[] { "none", "other self" }, log);
 		}
 
 		[Test]
-		public void ExitTakesEveryArity()
+		public void ExitRunsThePlainHookThenItsTwin()
 		{
 			St_Custom state = new();
 			St_Custom next = new();
-			state.onExit += () => log.Add("none");
-			state.onExit += self => log.Add(Is(self, state, "self"));
-			state.onExit += (other, self) => log.Add($"{Is(other, next, "other")} {Is(self, state, "self")}");
+			state.onExit = () => log.Add("none");
+			state.onExitWith = (other, self) => log.Add($"{Is(other, next, "other")} {Is(self, state, "self")}");
 
 			state.OnExit(next);
 
-			CollectionAssert.AreEqual(new[] { "none", "self", "other self" }, log);
+			CollectionAssert.AreEqual(new[] { "none", "other self" }, log);
 		}
 
 		[Test]
-		public void UpdateTakesEveryArity()
+		public void UpdateRunsThePlainHookThenItsTwin()
 		{
 			St_Custom state = new();
-			state.onUpdate += () => log.Add("none");
-			state.onUpdate += self => log.Add(Is(self, state, "self"));
+			state.onUpdate = () => log.Add("none");
+			state.onUpdateWith = self => log.Add(Is(self, state, "self"));
 
 			state.OnUpdate();
 
@@ -75,11 +73,11 @@ namespace hoZer
 		}
 
 		[Test]
-		public void PhysicsTakesEveryArity()
+		public void PhysicsRunsThePlainHookThenItsTwin()
 		{
 			St_Custom state = new();
-			state.onPhysics += () => log.Add("none");
-			state.onPhysics += self => log.Add(Is(self, state, "self"));
+			state.onPhysics = () => log.Add("none");
+			state.onPhysicsWith = self => log.Add(Is(self, state, "self"));
 
 			state.OnPhysics();
 
@@ -87,11 +85,11 @@ namespace hoZer
 		}
 
 		[Test]
-		public void LateUpdateTakesEveryArity()
+		public void LateUpdateRunsThePlainHookThenItsTwin()
 		{
 			St_Custom state = new();
-			state.onLateUpdate += () => log.Add("none");
-			state.onLateUpdate += self => log.Add(Is(self, state, "self"));
+			state.onLateUpdate = () => log.Add("none");
+			state.onLateUpdateWith = self => log.Add(Is(self, state, "self"));
 
 			state.OnLateUpdate();
 
@@ -99,11 +97,11 @@ namespace hoZer
 		}
 
 		[Test]
-		public void GizmosTakesEveryArity()
+		public void GizmosRunsThePlainHookThenItsTwin()
 		{
 			St_Custom state = new();
-			state.onGizmos += () => log.Add("none");
-			state.onGizmos += self => log.Add(Is(self, state, "self"));
+			state.onGizmos = () => log.Add("none");
+			state.onGizmosWith = self => log.Add(Is(self, state, "self"));
 
 			state.OnGizmos();
 
@@ -115,165 +113,85 @@ namespace hoZer
 		#region Assignment
 
 		[Test]
-		public void AssigningADelegateReplacesTheCallbacks()
+		public void AssigningABareLambdaReplacesTheHook()
 		{
 			St_Custom state = new();
-			Action none = () => log.Add("none");
-			Action<State> self = _ => log.Add("self");
-			Action<State, State> both = (_, _) => log.Add("both");
+			state.onEnter = () => log.Add("replaced");
+			state.onEnter = () => log.Add("enter");
+			state.onUpdate = () => log.Add("update");
 
-			state.onEnter += () => log.Add("replaced");
-			state.onEnter = none;
 			state.OnEnter(null);
-			state.onEnter = self;
-			state.OnEnter(null);
-			state.onEnter = both;
-			state.OnEnter(null);
-			state.onUpdate = none;
-			state.OnUpdate();
-			state.onUpdate = self;
 			state.OnUpdate();
 
-			CollectionAssert.AreEqual(new[] { "none", "self", "both", "none", "self" }, log);
+			CollectionAssert.AreEqual(new[] { "enter", "update" }, log);
 		}
 
 		[Test]
-		public void AssigningNullClearsTheCallbacks()
+		public void AddingAndRemovingStackCallbacks()
 		{
 			St_Custom state = new();
-			state.onEnter += () => log.Add("enter");
-			state.onUpdate += () => log.Add("update");
+			Action second = () => log.Add("second");
+			state.onUpdate += () => log.Add("first");
+			state.onUpdate += second;
+			state.onUpdate += () => log.Add("third");
+			state.onUpdate -= second;
 
-			state.onEnter = null;
-			state.onUpdate = null;
-			state.OnEnter(null);
 			state.OnUpdate();
 
-			CollectionAssert.IsEmpty(log);
-			Assert.IsTrue(state.onEnter.IsEmpty);
+			CollectionAssert.AreEqual(new[] { "first", "third" }, log);
 		}
 
 		[Test]
-		public void MethodGroupsOfEveryArityAdd()
-		{
-			St_Custom state = new();
-			state.onEnter += None;
-			state.onEnter += Self;
-			state.onEnter += Both;
-			state.onUpdate += None;
-			state.onUpdate += Self;
-
-			state.OnEnter(null);
-			state.OnUpdate();
-
-			CollectionAssert.AreEqual(new[] { "none", "self", "both", "none", "self" }, log);
-		}
-
-		[Test]
-		public void ObjectInitialisersTakeBareLambdasOfEveryArity()
+		public void MethodGroupsAssign()
 		{
 			St_Custom state = new()
 			{
-				onEnter = { () => log.Add("none"), self => log.Add("self"), (other, self) => log.Add("both") },
-				onUpdate = { () => log.Add("none"), self => log.Add("self") },
+				onEnter = None,
+				onEnterWith = Both,
+				onUpdateWith = Self,
 			};
 
 			state.OnEnter(null);
 			state.OnUpdate();
 
-			CollectionAssert.AreEqual(new[] { "none", "self", "both", "none", "self" }, log);
+			CollectionAssert.AreEqual(new[] { "none", "both", "self" }, log);
 		}
 
 		[Test]
-		public void ObjectInitialisersTakeDelegateValues()
+		public void ObjectInitialisersTakeBareLambdas()
 		{
-			Action<State, State> both = (_, _) => log.Add("both");
-			Action<State> self = _ => log.Add("self");
+			St_Custom state = new()
+			{
+				onEnter = () => log.Add("enter"),
+				onUpdateWith = self => log.Add(self.GetType().Name),
+			};
 
-			St_Custom state = new() { onEnter = both, onUpdate = self };
 			state.OnEnter(null);
 			state.OnUpdate();
 
-			CollectionAssert.AreEqual(new[] { "both", "self" }, log);
-		}
-
-		[Test]
-		public void RemovingADelegateTakesOnlyThatOne()
-		{
-			St_Custom state = new();
-			Action<State> kept = _ => log.Add("kept");
-			Action<State> removed = _ => log.Add("removed");
-
-			state.onUpdate += kept;
-			state.onUpdate += removed;
-			state.onUpdate -= removed;
-			state.OnUpdate();
-
-			CollectionAssert.AreEqual(new[] { "kept" }, log);
-		}
-
-		[Test]
-		public void RemovingAMulticastDelegateTakesItsRun()
-		{
-			St_Custom state = new();
-			Action a = () => log.Add("a");
-			Action b = () => log.Add("b");
-			Action pair = a + b;
-
-			state.onEnter += a;
-			state.onEnter += pair;
-			state.onEnter -= pair;
-			state.OnEnter(null);
-
-			CollectionAssert.AreEqual(new[] { "a" }, log);
-		}
-
-		[Test]
-		public void ReadingAsADelegateSnapshotsTheCallbacks()
-		{
-			St_Custom state = new();
-			state.onEnter += self => log.Add(Is(self, state, "self"));
-			state.onUpdate += () => log.Add("update");
-
-			Action<State, State> enter = state.onEnter;
-			Action<State> update = state.onUpdate;
-			state.onEnter += () => log.Add("later");
-			enter(null, state);
-			update(state);
-
-			CollectionAssert.AreEqual(new[] { "self", "update" }, log);
-		}
-
-		[Test]
-		public void AnEmptyHookReadsAsNull()
-		{
-			St_Custom state = new();
-
-			Action<State, State> enter = state.onEnter;
-			Action<State> update = state.onUpdate;
-
-			Assert.IsNull(enter);
-			Assert.IsNull(update);
-		}
-
-		[Test]
-		public void ACallbackRemovingItselfStillLetsTheRestRun()
-		{
-			St_Custom state = new();
-			Action<State> once = null;
-			once = self => ((St_Custom)self).onUpdate -= once;
-
-			state.onUpdate += once;
-			state.onUpdate += () => log.Add("after");
-			state.OnUpdate();
-			state.OnUpdate();
-
-			CollectionAssert.AreEqual(new[] { "after", "after" }, log);
+			CollectionAssert.AreEqual(new[] { "enter", nameof(St_Custom) }, log);
 		}
 
 		#endregion
 
 		#region Gaps
+
+		[Test]
+		public void EveryWayOfMakingOneStartsWithEmptyCallbacks()
+		{
+			StateReference saved = new();
+			typeof(StateReference)
+				.GetField(StateField, BindingFlags.Instance | BindingFlags.NonPublic)
+				.SetValue(saved, new St_Custom());
+			StateReference loaded = new();
+			JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(saved), loaded);
+
+			AssertDefaults(new St_Custom());
+			AssertDefaults(JsonUtility.FromJson<St_Custom>(JsonUtility.ToJson(new St_Custom())));
+			AssertDefaults((St_Custom)saved.Create());
+			AssertDefaults((St_Custom)saved.Create());
+			AssertDefaults((St_Custom)loaded.Create());
+		}
 
 		[Test]
 		public void UnassignedCallbacksDoNothing()
@@ -287,7 +205,21 @@ namespace hoZer
 		public void OnlySomeCallbacksSetRunsTheRestAsNothing()
 		{
 			St_Custom state = new();
-			state.onUpdate += () => log.Add("update");
+			state.onUpdate = () => log.Add("update");
+			state.onExitWith = (_, _) => log.Add("exit");
+
+			RunEveryHook(state);
+
+			CollectionAssert.AreEqual(new[] { "update", "exit" }, log);
+		}
+
+		[Test]
+		public void ACallbackSetToNullDoesNothing()
+		{
+			St_Custom state = new();
+			state.onEnter = () => log.Add("enter");
+			state.onUpdate = () => log.Add("update");
+			state.onEnter = null;
 
 			RunEveryHook(state);
 
@@ -295,39 +227,21 @@ namespace hoZer
 		}
 
 		[Test]
-		public void ACallbackSetToNullDoesNothing()
-		{
-			St_Custom state = new()
-			{
-				onEnter = null,
-				onUpdate = null,
-				onPhysics = null,
-				onLateUpdate = null,
-				onGizmos = null,
-				onExit = null,
-			};
-
-			Assert.DoesNotThrow(() => RunEveryHook(state));
-		}
-
-		[Test]
 		public void ADeserialisedStateRunsWithNothingSet()
 		{
 			St_Custom state = new();
-			JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(state), state);
 			St_Custom uninitialised = (St_Custom)FormatterServices.GetUninitializedObject(typeof(St_Custom));
 
 			Assert.DoesNotThrow(() => RunEveryHook(JsonUtility.FromJson<St_Custom>(JsonUtility.ToJson(state))));
 			Assert.DoesNotThrow(() => RunEveryHook(uninitialised));
-			Assert.IsTrue(uninitialised.onEnter.IsEmpty);
 		}
 
 		[Test]
 		public void EnterAndExitPassANullOtherState()
 		{
 			St_Custom state = new();
-			state.onEnter += (other, self) => log.Add($"enter {other == null} {Is(self, state, "self")}");
-			state.onExit += (other, self) => log.Add($"exit {other == null} {Is(self, state, "self")}");
+			state.onEnterWith = (other, self) => log.Add($"enter {other == null} {Is(self, state, "self")}");
+			state.onExitWith = (other, self) => log.Add($"exit {other == null} {Is(self, state, "self")}");
 
 			state.OnEnter(null);
 			state.OnExit(null);
@@ -372,12 +286,19 @@ namespace hoZer
 			CollectionAssert.AreEqual(
 				new[]
 				{
+					"a enter",
 					"a enter from none",
 					"a update",
+					"a update self",
 					"a physics",
+					"a physics self",
 					"a late",
+					"a late self",
 					"a gizmos",
+					"a gizmos self",
+					"a exit",
 					"a exit to b",
+					"b enter",
 					"b enter from a",
 				},
 				log);
@@ -386,36 +307,51 @@ namespace hoZer
 		[Test]
 		public void ParallelStatesEachGetThemselves()
 		{
-			machine.SetParallel(Logged("a"), Logged("b"));
+			St_Custom a = new();
+			St_Custom b = new();
+			a.onUpdateWith = self => log.Add($"a {Is(self, a, "self")}");
+			b.onUpdateWith = self => log.Add($"b {Is(self, b, "self")}");
+
+			machine.SetParallel(a, b);
 			machine.Inspect.Tick(0f);
 
-			CollectionAssert.AreEqual(
-				new[] { "a enter from none", "b enter from none", "a update", "b update" },
-				log);
+			CollectionAssert.AreEqual(new[] { "a self", "b self" }, log);
 		}
 
 		[Test]
 		public void AFinishedParallelStateExitsToNull()
 		{
-			St_Custom finishing = Logged("b");
-			finishing.onUpdate += self => self.stateMachine.Proceed();
+			St_Custom finishing = Quiet("b");
+			finishing.onUpdateWith = self => self.stateMachine.Proceed();
 
-			machine.SetParallel(Logged("a"), finishing);
+			machine.SetParallel(Quiet("a"), finishing);
 			machine.Inspect.Tick(0f);
 			machine.Inspect.Tick(0f);
 
-			CollectionAssert.AreEqual(
-				new[] { "a enter from none", "b enter from none", "a update", "b update", "b exit to none", "a update" },
-				log);
+			CollectionAssert.AreEqual(new[] { "a enter from none", "b enter from none", "b exit to none" }, log);
 		}
 
 		[Test]
 		public void AStateAddedBesideAnotherEntersFromNull()
 		{
-			machine.SetState(Logged("a"));
-			machine.AddParallel(Logged("b"));
+			machine.SetState(Quiet("a"));
+			machine.AddParallel(Quiet("b"));
 
 			CollectionAssert.AreEqual(new[] { "a enter from none", "b enter from none" }, log);
+		}
+
+		[Test]
+		public void AMachineRunsBareLambdaAssignments()
+		{
+			St_Custom state = new();
+			state.onEnter = () => log.Add("enter");
+			state.onUpdate = () => machine.Proceed();
+			state.onExit = () => log.Add("exit");
+
+			machine.SetState(state);
+			machine.Inspect.Tick(0f);
+
+			CollectionAssert.AreEqual(new[] { "enter", "exit" }, log);
 		}
 
 		#endregion
@@ -423,16 +359,30 @@ namespace hoZer
 		St_Custom Logged(string name)
 		{
 			List<string> entries = log;
+			St_Custom state = Quiet(name);
+			state.onEnter = () => entries.Add($"{name} enter");
+			state.onUpdate = () => entries.Add($"{name} update");
+			state.onUpdateWith = self => entries.Add($"{name} update {Is(self, state, "self")}");
+			state.onPhysics = () => entries.Add($"{name} physics");
+			state.onPhysicsWith = self => entries.Add($"{name} physics {Is(self, state, "self")}");
+			state.onLateUpdate = () => entries.Add($"{name} late");
+			state.onLateUpdateWith = self => entries.Add($"{name} late {Is(self, state, "self")}");
+			state.onGizmos = () => entries.Add($"{name} gizmos");
+			state.onGizmosWith = self => entries.Add($"{name} gizmos {Is(self, state, "self")}");
+			state.onExit = () => entries.Add($"{name} exit");
+
+			return state;
+		}
+
+		St_Custom Quiet(string name)
+		{
+			List<string> entries = log;
 			Dictionary<State, string> known = names;
 
 			St_Custom state = new()
 			{
-				onEnter = { (other, self) => entries.Add($"{name} enter from {Label(other)}") },
-				onUpdate = { () => entries.Add($"{name} update") },
-				onPhysics = { () => entries.Add($"{name} physics") },
-				onLateUpdate = { () => entries.Add($"{name} late") },
-				onGizmos = { () => entries.Add($"{name} gizmos") },
-				onExit = { (other, self) => entries.Add($"{name} exit to {Label(other)}") },
+				onEnterWith = (other, _) => entries.Add($"{name} enter from {Label(other)}"),
+				onExitWith = (other, _) => entries.Add($"{name} exit to {Label(other)}"),
 			};
 
 			known[state] = name;
@@ -440,6 +390,18 @@ namespace hoZer
 			return state;
 
 			string Label(State other) => other != null && known.TryGetValue(other, out string found) ? found : "none";
+		}
+
+		static void AssertDefaults(St_Custom state)
+		{
+			Delegate[] hooks =
+			{
+				state.onEnter, state.onEnterWith, state.onUpdate, state.onUpdateWith,
+				state.onPhysics, state.onPhysicsWith, state.onLateUpdate, state.onLateUpdateWith,
+				state.onGizmos, state.onGizmosWith, state.onExit, state.onExitWith,
+			};
+
+			CollectionAssert.AllItemsAreNotNull(hooks);
 		}
 
 		static void RunEveryHook(State state)
