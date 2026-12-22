@@ -30,6 +30,11 @@ namespace hoZer.Dialogue
 
 		[SerializeField] TextMeshProUGUI _continueText;
 
+		[Tooltip("The colour of text between [Link] and [/Link].")]
+		[SerializeField] Color _linkColour = DefaultLinkColour;
+
+		static readonly Color DefaultLinkColour = new(0.25f, 0.55f, 1f);
+
 		[Header("Voice (Banjo-Kazooie style)")]
 		[Tooltip("Short blip played, pitched randomly, as each character streams in. Leave empty for silent text.")]
 		[SerializeField] AudioClip _voiceClip;
@@ -110,6 +115,15 @@ namespace hoZer.Dialogue
 
 					if (old != null)
 						MovePage(old, value);
+				};
+
+				if (old != null
+				    && old.TryGetComponent(out DialogueTextEffects oldEffects))
+				{
+					if (value != null)
+						EffectsOf(value).TakeFrom(oldEffects);
+					else
+						oldEffects.Clear();
 				};
 
 				if (old != null)
@@ -200,6 +214,9 @@ namespace hoZer.Dialogue
 			if (_dialogueBox == null)
 				return;
 
+			if (_dialogueBox.TryGetComponent(out DialogueTextEffects effects))
+				effects.Clear();
+
 			_dialogueBox.text = string.Empty;
 			_dialogueBox.maxVisibleCharacters = int.MaxValue;
 		}
@@ -284,6 +301,46 @@ namespace hoZer.Dialogue
 					Debug.LogWarning($"[Dialogue] Unrecognized text speed '{ speed }'.");
 					break;
 			};
+		}
+
+		[DialogueBinding] void Worm() => BeginEffect(DialogueTextEffects.Effect.Worm);
+
+		[DialogueBinding("/Worm")] void EndWorm() => EndEffect(DialogueTextEffects.Effect.Worm);
+
+		[DialogueBinding] void Rainbow() => BeginEffect(DialogueTextEffects.Effect.Rainbow);
+
+		[DialogueBinding("/Rainbow")] void EndRainbow() => EndEffect(DialogueTextEffects.Effect.Rainbow);
+
+		[DialogueBinding] void Link() => Lay($"<u><color=#{ ColorUtility.ToHtmlStringRGBA(_linkColour) }>");
+
+		[DialogueBinding("/Link")] void EndLink() => Lay(LinkClose);
+
+		const string LinkClose = "</color></u>";
+
+		public Color LinkColour
+		{
+			get => _linkColour;
+			set => _linkColour = value;
+		}
+
+		/// <summary>The effects on the box, added the first time a script asks for one.</summary>
+		public DialogueTextEffects Effects => _dialogueBox != null ? EffectsOf(_dialogueBox) : null;
+
+		static DialogueTextEffects EffectsOf(TextMeshProUGUI box)
+		{
+			return box.TryGetComponent(out DialogueTextEffects effects)
+				? effects
+				: box.gameObject.AddComponent<DialogueTextEffects>();
+		}
+
+		// A binding runs once the segment before it has fully streamed, so Shown is where the effect starts.
+		void BeginEffect(DialogueTextEffects.Effect effect) => Effects?.Begin(effect, Shown);
+
+		void EndEffect(DialogueTextEffects.Effect effect)
+		{
+			if (_dialogueBox != null
+			    && _dialogueBox.TryGetComponent(out DialogueTextEffects effects))
+				effects.End(effect, Shown);
 		}
 
 		// Streams one arbitrary line rather than the assigned script; same parse, same bindings.
