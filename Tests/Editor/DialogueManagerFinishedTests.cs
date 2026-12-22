@@ -10,7 +10,8 @@ namespace hoZer
 {
 	sealed public class DialogueManagerFinishedTests
 	{
-		const string BuiltinFont = "LegacyRuntime.ttf";
+		const string FontFamily = "Arial";
+		const string FontStyle = "Regular";
 		const string Script = "Scripted";
 		const string First = "First";
 		const string Second = "Second";
@@ -31,7 +32,7 @@ namespace hoZer
 			GameObject box = new(nameof(TextMeshProUGUI));
 			box.transform.SetParent(owner.transform);
 
-			font = TMP_FontAsset.CreateFontAsset(Resources.GetBuiltinResource<Font>(BuiltinFont));
+			font = TMP_FontAsset.CreateFontAsset(FontFamily, FontStyle);
 			script = new TextAsset(Script);
 
 			manager.TextMesh = box.AddComponent<TextMeshProUGUI>();
@@ -46,6 +47,9 @@ namespace hoZer
 			Object.DestroyImmediate(font);
 			Object.DestroyImmediate(script);
 		}
+
+		[Test]
+		public void TheFontIsBuilt() => Assert.IsNotNull(font);
 
 		[Test]
 		public void IsNotFinishedBeforeAnyDialogue() => Assert.IsFalse(manager.IsFinished);
