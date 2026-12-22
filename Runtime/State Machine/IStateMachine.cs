@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 
@@ -17,16 +16,10 @@ namespace hoZer
 
 		_State SetState<_State>() where _State : State, new();
 		_State SetState<_State>(_State state) where _State : State;
-		State[] SetParallel(params State[] states);
-		State[] SetParallel(IEnumerable<State> states);
 		_State Push<_State>() where _State : State, new();
 		_State Push<_State>(_State state) where _State : State;
 		_State PushFirst<_State>() where _State : State, new();
 		_State PushFirst<_State>(_State state) where _State : State;
-		State[] PushParallel(params State[] states);
-		State[] PushParallel(IEnumerable<State> states);
-		State[] PushParallelFirst(params State[] states);
-		State[] PushParallelFirst(IEnumerable<State> states);
 		_State AddParallel<_State>() where _State : State, new();
 		_State AddParallel<_State>(_State state) where _State : State;
 		State Proceed();

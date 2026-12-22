@@ -66,22 +66,10 @@ namespace hoZer
 			return state;
 		}
 
-		public State[] SetParallel(params State[] states)
+		internal void SetParallel(params State[] states)
 		{
-			var ret = PushParallel(states);
-
+			PushParallelFirst(states);
 			Proceed();
-
-			return ret;
-		}
-
-		public State[] SetParallel(IEnumerable<State> states)
-		{
-			var ret = PushParallel(states);
-
-			Proceed();
-
-			return ret;
 		}
 
 		/// <summary>Appends a state to the end of the queue, so it runs last.</summary>
@@ -120,44 +108,20 @@ namespace hoZer
 			return _stateQueue.First() as _State;
 		}
 
-		public State[] PushParallel(params State[] states)
+		internal void PushParallel(params State[] states)
 		{
 			_stateQueue.Add(new St_Parallel()
 			{
 				SubStates = new(states),
 			});
-
-			return states;
 		}
 
-		public State[] PushParallel(IEnumerable<State> states)
-		{
-			_stateQueue.Add(new St_Parallel()
-			{
-				SubStates = new(states),
-			});
-
-			return states.ToArray();
-		}
-
-		public State[] PushParallelFirst(params State[] states)
+		internal void PushParallelFirst(params State[] states)
 		{
 			_stateQueue.Insert(0, new St_Parallel()
 			{
 				SubStates = new(states),
 			});
-
-			return states;
-		}
-
-		public State[] PushParallelFirst(IEnumerable<State> states)
-		{
-			_stateQueue.Insert(0, new St_Parallel()
-			{
-				SubStates = new(states),
-			});
-
-			return states.ToArray();
 		}
 
 		public _State AddParallel<_State>()

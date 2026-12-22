@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -6,7 +5,7 @@ using UnityEngine.Serialization;
 namespace hoZer
 {
 	/// <summary>MonoBehaviour base of every plain machine, a thin shell over <see cref="StateMachineCore"/> driven by its own Unity messages. <see cref="State.Focus"/> is typed as this.</summary>
-	abstract public class StateMachineBase : MonoBehaviour, IStateMachine
+	abstract public class StateMachineBase : MonoBehaviour, IStateMachine, IStateMachineCoreOwner
 	{
 		[SerializeField, FormerlySerializedAs("m_startState")] StateReference _startState;
 
@@ -19,22 +18,18 @@ namespace hoZer
 
 		protected StateMachineCore Core => _core ??= new StateMachineCore(this);
 
+		StateMachineCore IStateMachineCoreOwner.Core => Core;
+
 		public State Current => Core.Current;
 
 		#region IStateMachine forwarding
 
 		public _State SetState<_State>() where _State : State, new() => Core.SetState<_State>();
 		public _State SetState<_State>(_State state) where _State : State => Core.SetState(state);
-		public State[] SetParallel(params State[] states) => Core.SetParallel(states);
-		public State[] SetParallel(IEnumerable<State> states) => Core.SetParallel(states);
 		public _State Push<_State>() where _State : State, new() => Core.Push<_State>();
 		public _State Push<_State>(_State state) where _State : State => Core.Push(state);
 		public _State PushFirst<_State>() where _State : State, new() => Core.PushFirst<_State>();
 		public _State PushFirst<_State>(_State state) where _State : State => Core.PushFirst(state);
-		public State[] PushParallel(params State[] states) => Core.PushParallel(states);
-		public State[] PushParallel(IEnumerable<State> states) => Core.PushParallel(states);
-		public State[] PushParallelFirst(params State[] states) => Core.PushParallelFirst(states);
-		public State[] PushParallelFirst(IEnumerable<State> states) => Core.PushParallelFirst(states);
 		public _State AddParallel<_State>() where _State : State, new() => Core.AddParallel<_State>();
 		public _State AddParallel<_State>(_State state) where _State : State => Core.AddParallel(state);
 		public State Proceed() => Core.Proceed();

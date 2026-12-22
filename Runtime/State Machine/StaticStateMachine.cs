@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 #if FISHNET_PRESENT && STATIC_STATEMACHINE_NET
 using StaticStateMachineBase = hoZer.NetStateMachine;
@@ -129,25 +128,10 @@ namespace hoZer
 
 		static public new _State SetState<_State>() where _State : State, new() => Host.SetState<_State>();
 		static public new _State SetState<_State>(_State state) where _State : State => Host.SetState(state);
-		static public new State[] SetParallel(params State[] states) => Host.SetParallel(states);
-		static public new State[] SetParallel(IEnumerable<State> states) => Host.SetParallel(states);
 		static public new _State Push<_State>() where _State : State, new() => Host.Push<_State>();
 		static public new _State Push<_State>(_State state) where _State : State => Host.Push(state);
 		static public new _State PushFirst<_State>() where _State : State, new() => Host.PushFirst<_State>();
 		static public new _State PushFirst<_State>(_State state) where _State : State => Host.PushFirst(state);
-		static public new State[] PushParallel(params State[] states) => Host.PushParallel(states);
-		static public new State[] PushParallel(IEnumerable<State> states) => Host.PushParallel(states);
-		static public (_State1, _State2) PushParallel<_State1, _State2>() where _State1 : State, new() where _State2 : State, new() => Host.PushParallel<_State1, _State2>();
-		static public (_State1, _State2, _State3) PushParallel<_State1, _State2, _State3>() where _State1 : State, new() where _State2 : State, new() where _State3 : State, new() => Host.PushParallel<_State1, _State2, _State3>();
-		static public (_State1, _State2, _State3, _State4) PushParallel<_State1, _State2, _State3, _State4>() where _State1 : State, new() where _State2 : State, new() where _State3 : State, new() where _State4 : State, new() => Host.PushParallel<_State1, _State2, _State3, _State4>();
-		static public (_State1, State) PushParallel<_State1>(State passed1) where _State1 : State, new() => Host.PushParallel<_State1>(passed1);
-		static public (_State1, State, State) PushParallel<_State1>(State passed1, State passed2) where _State1 : State, new() => Host.PushParallel<_State1>(passed1, passed2);
-		static public (_State1, State, State, State) PushParallel<_State1>(State passed1, State passed2, State passed3) where _State1 : State, new() => Host.PushParallel<_State1>(passed1, passed2, passed3);
-		static public (_State1, _State2, State) PushParallel<_State1, _State2>(State passed1) where _State1 : State, new() where _State2 : State, new() => Host.PushParallel<_State1, _State2>(passed1);
-		static public (_State1, _State2, State, State) PushParallel<_State1, _State2>(State passed1, State passed2) where _State1 : State, new() where _State2 : State, new() => Host.PushParallel<_State1, _State2>(passed1, passed2);
-		static public (_State1, _State2, _State3, State) PushParallel<_State1, _State2, _State3>(State passed1) where _State1 : State, new() where _State2 : State, new() where _State3 : State, new() => Host.PushParallel<_State1, _State2, _State3>(passed1);
-		static public new State[] PushParallelFirst(params State[] states) => Host.PushParallelFirst(states);
-		static public new State[] PushParallelFirst(IEnumerable<State> states) => Host.PushParallelFirst(states);
 		static public new _State AddParallel<_State>() where _State : State, new() => Host.AddParallel<_State>();
 		static public new _State AddParallel<_State>(_State state) where _State : State => Host.AddParallel(state);
 		static public new State Proceed() => Host.Proceed();
