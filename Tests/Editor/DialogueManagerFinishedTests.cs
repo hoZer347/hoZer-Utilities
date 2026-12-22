@@ -34,11 +34,9 @@ namespace hoZer
 			font = TMP_FontAsset.CreateFontAsset(Resources.GetBuiltinResource<Font>(BuiltinFont));
 			script = new TextAsset(Script);
 
-			manager.Attach(
-				box.AddComponent<TextMeshProUGUI>(),
-				null,
-				script,
-				font);
+			manager.TextMesh = box.AddComponent<TextMeshProUGUI>();
+			manager.Script = script;
+			manager.TMPFont = font;
 		}
 
 		[TearDown]
@@ -110,10 +108,7 @@ namespace hoZer
 		{
 			Finish();
 
-			manager.Attach(
-				null,
-				null,
-				script);
+			manager.TextMesh = null;
 
 			LogAssert.Expect(LogType.Error, NoBox);
 			manager.Begin(Second);

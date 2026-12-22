@@ -23,10 +23,7 @@ namespace hoZer
 			box.textWrappingMode = TextWrappingModes.NoWrap;
 
 			manager = host.AddComponent<DialogueManager>();
-			manager.Attach(
-				box,
-				null,
-				null);
+			manager.TextMesh = box;
 			manager.Blank();
 		}
 

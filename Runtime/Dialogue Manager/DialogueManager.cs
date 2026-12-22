@@ -53,7 +53,83 @@ namespace hoZer.Dialogue
 		/// <summary>The blip a character plays; a game's own box can answer another.</summary>
 		protected virtual AudioClip Voice => _voiceClip;
 
-		public TextMeshProUGUI TextMesh => _dialogueBox;
+		public AudioClip VoiceClip
+		{
+			get => _voiceClip;
+			set => _voiceClip = value;
+		}
+
+		/// <summary>The script <see cref="Begin()"/> streams. The run already going keeps the text it queued.</summary>
+		public TextAsset Script
+		{
+			get => _script;
+			set
+			{
+				_script = value;
+
+				if (value == null)
+					IsReady = false;
+			}
+		}
+
+		/// <summary>Overrides the box's own font, at once and at every <see cref="Begin()"/>; null keeps the box's font.</summary>
+		public TMP_FontAsset TMPFont
+		{
+			get => _startingTMPFont;
+			set
+			{
+				_startingTMPFont = value;
+
+				if (value != null
+				    && _dialogueBox != null)
+					_dialogueBox.font = value;
+			}
+		}
+
+		/// <summary>The box the dialogue streams into. A new box takes the page as it stands, so a run carries on where it was, and the old box is emptied.</summary>
+		public TextMeshProUGUI TextMesh
+		{
+			get => _dialogueBox;
+			set
+			{
+				if (ReferenceEquals(value, _dialogueBox))
+					return;
+
+				TextMeshProUGUI old = _dialogueBox;
+				_dialogueBox = value;
+
+				if (value == null)
+				{
+					IsReady = false;
+					Shown = 0;
+				}
+				else
+				{
+					if (_startingTMPFont != null)
+						value.font = _startingTMPFont;
+
+					if (old != null)
+						MovePage(old, value);
+				};
+
+				if (old != null)
+				{
+					old.text = string.Empty;
+					old.maxVisibleCharacters = int.MaxValue;
+				};
+			}
+		}
+
+		void MovePage(
+			TextMeshProUGUI from,
+			TextMeshProUGUI to)
+		{
+			to.text = from.text;
+			to.ForceMeshUpdate();
+
+			Shown = Mathf.Min(Shown, to.textInfo.characterCount);
+			to.maxVisibleCharacters = Shown;
+		}
 
 		/// <summary>Characters the box has streamed, counted the way TMP counts them rather than the way the string does.</summary>
 		public int Shown { get; private set; }
@@ -128,7 +204,11 @@ namespace hoZer.Dialogue
 			_dialogueBox.maxVisibleCharacters = int.MaxValue;
 		}
 
-		public TextMeshProUGUI ContinueText => _continueText;
+		public TextMeshProUGUI ContinueText
+		{
+			get => _continueText;
+			set => _continueText = value;
+		}
 
 		float _textSpeed;
 
@@ -204,24 +284,6 @@ namespace hoZer.Dialogue
 					Debug.LogWarning($"[Dialogue] Unrecognized text speed '{ speed }'.");
 					break;
 			};
-		}
-
-		// The inspector wiring, from code; call before Begin. A scene-wired manager never needs it.
-		public void Attach(
-			TextMeshProUGUI dialogueBox,
-			TextMeshProUGUI continueText,
-			TextAsset script,
-			TMP_FontAsset font = null,
-			AudioClip voice = null)
-		{
-			_dialogueBox   = dialogueBox;
-			_continueText  = continueText;
-			_script        = script;
-			if (font  != null) _startingTMPFont = font;
-			if (voice != null) _voiceClip       = voice;
-
-			// Force a rebuild: the binding table was built against the old wiring.
-			IsReady = false;
 		}
 
 		// Streams one arbitrary line rather than the assigned script; same parse, same bindings.
