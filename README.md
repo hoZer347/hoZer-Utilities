@@ -31,7 +31,7 @@ It then shows in the Package Manager under My Registries.
 - `Runtime/General`: `Duration`, `Gait`, `SpeedManager`, scene references.
 - `Runtime/Shader Globals`: `GlobalShaderSettings`, the global uniforms of your shader includes as one asset.
 - `Runtime/Sprite Manager`: a GPU sprite flipbook. See its README.
-- `Editor`: inspectors, the state machine monitor (Window > hoZer's Utilities > State Machines) and the Create menu templates.
+- `Editor`: inspectors, the state machine monitor (Window > hoZer's Utilities > State Machines), the Create menu templates and Assets > Create > Text, a new empty .txt named in place.
 - `Editor/Script Style`: every script Unity creates comes out tab indented. Files from Unity's own Create menu templates use the Allman, comment-free versions in `Templates`.
 - `Tests/Editor` and `Tests/Runtime`: EditMode and PlayMode tests. List the package under `testables` in `Packages/manifest.json` to run them.
 
