@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.0.0] - 2026-12-22
+
+- Breaking: `SetParallel`, `PushParallel` and `PushParallelFirst` are gone from `IStateMachine`, every machine, `State` and `StaticStateMachine`. `SetState`, `Push` and `PushFirst` take two to eight type arguments instead and return the group as a typed tuple: `var (a, b, x) = Push<St_A, St_B, St_X>(x);`. Type arguments past the passed states are created with `new()`, and passed states come back after them, typed as passed.
+- A group set with `SetState` runs at once even when states are queued. `SetParallel` used to queue the group last, so the first queued state ran instead.
+
 ## [2.16.0] - 2026-12-22
 
 - Breaking: `DialogueManager.Attach` is gone. Set the wiring directly instead, at any time: `TextMesh`, `ContinueText`, `Script`, `TMPFont` and `VoiceClip`.
