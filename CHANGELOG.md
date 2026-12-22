@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.0.0] - 2026-12-22
+
+- A `[SerializeReference]` State field on any object, `State<T>` or plain, single or in a list, is picked from a searchable dropdown of every state type it can hold, with the picked state's fields under it. A `State<T>` field lists the states focused on T. A plain State field on a machine lists its own states and unfocused ones, elsewhere every state.
+- `<New>` and New on such a field scaffold a state focused on the field's T, or on the owning machine for a plain field, and `<New>` assigns it once it compiles.
+- Breaking: `StateDropdown` takes the types to list and whether to offer `<New>` instead of the machine type. `CreateStateMenu.CreateFocusedState` takes the focus type and the full path of the field to fill.
+
 ## [3.1.0] - 2026-12-22
 
 - Scripts from Create > hoZer's Utilities (State, State Machine, Net State Machine, Dialogue) are no longer wrapped in `namespace hoZer`. They start with `using hoZer;` in its own group instead.
