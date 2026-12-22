@@ -4,7 +4,7 @@ using System;
 namespace hoZer
 {
 	[Serializable]
-	sealed public class St_Test_Count : State
+	sealed public class St_Test_Ticks : State
 	{
 		public int Updates { get; private set; }
 

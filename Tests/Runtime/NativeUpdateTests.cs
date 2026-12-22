@@ -25,7 +25,7 @@ namespace hoZer
 		public IEnumerator StatesTickThroughTheMachinesOwnMessages()
 		{
 			Sm_Test_Native machine = Spawn();
-			St_Test_Count state = machine.SetState(new St_Test_Count());
+			St_Test_Ticks state = machine.SetState(new St_Test_Ticks());
 
 			yield return RunFrames();
 
@@ -41,7 +41,7 @@ namespace hoZer
 		public IEnumerator NoHiddenTickerObjectIsCreated()
 		{
 			Sm_Test_Native machine = Spawn();
-			machine.SetState(new St_Test_Count());
+			machine.SetState(new St_Test_Ticks());
 
 			yield return RunFrames();
 
@@ -55,7 +55,7 @@ namespace hoZer
 		public IEnumerator ADisabledComponentDoesNotTick()
 		{
 			Sm_Test_Native machine = Spawn();
-			St_Test_Count state = machine.SetState(new St_Test_Count());
+			St_Test_Ticks state = machine.SetState(new St_Test_Ticks());
 
 			yield return null;
 
@@ -77,7 +77,7 @@ namespace hoZer
 		public IEnumerator DisableStopsStatesAndEnableResumesThem()
 		{
 			Sm_Test_Native machine = Spawn();
-			St_Test_Count state = machine.SetState(new St_Test_Count());
+			St_Test_Ticks state = machine.SetState(new St_Test_Ticks());
 
 			yield return null;
 
@@ -98,7 +98,7 @@ namespace hoZer
 		[UnityTest]
 		public IEnumerator TheStaticMachineTicksThroughItsOwnMessages()
 		{
-			St_Test_Count state = StaticStateMachine.SetState(new St_Test_Count());
+			St_Test_Ticks state = StaticStateMachine.SetState(new St_Test_Ticks());
 
 			yield return RunFrames();
 
