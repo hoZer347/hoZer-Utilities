@@ -1,6 +1,6 @@
 {
 	"name": "com.hozer.utilities",
-	"version": "3.1.0",
+	"version": "4.0.0",
 	"displayName": "hoZer's Utilities",
 	"description": "State machines, attributes and modifiers, a dialogue manager, a GPU sprite flipbook and global shader settings read from shader includes.",
 	"unity": "6000.3",
