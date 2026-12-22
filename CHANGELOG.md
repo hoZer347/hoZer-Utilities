@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.1.0] - 2026-12-22
+
+- Scripts from Create > hoZer's Utilities (State, State Machine, Net State Machine, Dialogue) are no longer wrapped in `namespace hoZer`. They start with `using hoZer;` in its own group instead.
+- A state created from a machine's StateReference field lands in the global namespace and brings the machine's namespace in as a `using`. A machine in a project namespace used to get a state that could not see `State` and did not compile.
+
 ## [3.0.0] - 2026-12-22
 
 - Breaking: `SetParallel`, `PushParallel` and `PushParallelFirst` are gone from `IStateMachine`, every machine, `State` and `StaticStateMachine`. `SetState`, `Push` and `PushFirst` take two to eight type arguments instead and return the group as a typed tuple: `var (a, b, x) = Push<St_A, St_B, St_X>(x);`. Type arguments past the passed states are created with `new()`, and passed states come back after them, typed as passed.
