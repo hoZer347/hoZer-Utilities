@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.16.0] - 2026-12-22
+
+- Breaking: `DialogueManager.Attach` is gone. Set the wiring directly instead, at any time: `TextMesh`, `ContinueText`, `Script`, `TMPFont` and `VoiceClip`.
+- A new `TextMesh` takes the page as it stands, so a running dialogue streams on in the new box, and the old box is emptied. A new `TMPFont` reaches the box at once. A new `Script` streams from the next `Begin()`.
+- Setting `TextMesh` or `Script` to null makes the next `Begin` report it and stop, as a manager wired without them does.
+
 ## [2.15.0] - 2026-12-16
 
 - `Proceed()` with nothing queued exits the current state once and leaves the machine with no state (`Current` is null). The state used to get `OnExit` but stay current, so it kept updating and was exited again on every later `Proceed()`.
