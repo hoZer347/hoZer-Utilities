@@ -88,20 +88,21 @@ namespace hoZer
 			return StaticStateMachinePrefab.All().Length == 0;
 		}
 
-		// Called by the StateReference UI: scaffolds a state typed to the machine's focus, in its states folder.
+		// Called by the state field UI: scaffolds a State<focusType> in the owner's states folder.
 		public static void CreateFocusedState(
-			UnityEngine.Object machine,
+			UnityEngine.Object owner,
+			Type focusType,
 			UnityEngine.Object[] assignTargets = null,
-			string startStatePath = null)
+			string statePath = null)
 		{
 			TextAsset template = AssetDatabase.LoadAssetAtPath<TextAsset>(templatePath);
 
 			if (template == null
-			    || machine == null)
+			    || owner == null
+			    || focusType == null)
 				return;
 
-			Type   focusType    = machine.GetType();
-			string statesFolder = StatesFolder(machine);
+			string statesFolder = StatesFolder(owner);
 
 			if (string.IsNullOrEmpty(statesFolder))
 				return;
@@ -111,7 +112,7 @@ namespace hoZer
 			action.focus          = focusType.Name;
 			action.ns             = focusType.Namespace;
 			action.assignTargets  = assignTargets;
-			action.startStatePath = startStatePath;
+			action.statePath      = statePath;
 
 			Texture2D icon = EditorGUIUtility.IconContent("cs Script Icon").image as Texture2D;
 
@@ -186,7 +187,7 @@ namespace hoZer
 		public string focus;
 		public string ns;
 		public UnityEngine.Object[] assignTargets;
-		public string startStatePath;
+		public string statePath;
 
 		public override void Action(
 			int instanceId,
@@ -204,9 +205,9 @@ namespace hoZer
 			// Assign after the reload: the freshly written script has not compiled yet.
 			if (assignTargets != null
 			    && assignTargets.Length > 0
-			    && !string.IsNullOrEmpty(startStatePath))
+			    && !string.IsNullOrEmpty(statePath))
 			{
-				PendingStartState.Queue(className, startStatePath, assignTargets);
+				PendingState.Queue(className, statePath, assignTargets);
 			}
 		}
 
@@ -274,12 +275,12 @@ namespace hoZer
 		}
 	};
 
-	/// <summary>Defers the start-state assignment across the compile: SessionState survives the reload, GlobalObjectId re-resolves the targets.</summary>
-	static class PendingStartState
+	/// <summary>Defers the state field assignment across the compile: SessionState survives the reload, GlobalObjectId re-resolves the targets.</summary>
+	static class PendingState
 	{
-		const string TypeKey    = "hoZer.PendingStartState.type";
-		const string PathKey    = "hoZer.PendingStartState.path";
-		const string TargetsKey = "hoZer.PendingStartState.targets";
+		const string TypeKey    = "hoZer.PendingState.type";
+		const string PathKey    = "hoZer.PendingState.path";
+		const string TargetsKey = "hoZer.PendingState.targets";
 
 		public static void Queue(
 			string fullTypeName,
@@ -326,8 +327,8 @@ namespace hoZer
 				if (obj == null)
 					continue;
 
-				SerializedObject     so        = new(obj);
-				SerializedProperty   stateProp = so.FindProperty(path)?.FindPropertyRelative("_state");
+				SerializedObject   so        = new(obj);
+				SerializedProperty stateProp = so.FindProperty(path);
 
 				if (stateProp == null)
 					continue;

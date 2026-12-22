@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
@@ -11,103 +10,202 @@ namespace hoZer
 	[CustomPropertyDrawer(typeof(StateReference))]
 	public class StateReferenceDrawer : PropertyDrawer
 	{
+		const string HeldState = "_state";
+
 		public override void OnGUI(
 			Rect position,
 			SerializedProperty property,
 			GUIContent label)
 		{
-			SerializedProperty stateProp = property.FindPropertyRelative("_state");
-
-			// Header line: label + searchable type dropdown + a "New" button.
-			Rect line = position;
-			line.height = EditorGUIUtility.singleLineHeight;
-
-			Rect contentRect = EditorGUI.PrefixLabel(line, label);
-
-			const float buttonWidth = 44f;
-			const float spacing = 2f;
-
-			Rect dropdownRect = new(
-				contentRect.x,
-				contentRect.y,
-				contentRect.width - buttonWidth - spacing,
-				contentRect.height);
-
-			Rect newButtonRect = new(
-				dropdownRect.xMax + spacing,
-				contentRect.y,
-				buttonWidth,
-				contentRect.height);
-
 			// Only offer states whose focus is this state machine, so e.g. a
 			// CameraStats machine doesn't list St_Pl2D_* (State<Player2D>) states.
-			UnityEngine.Object machine = property.serializedObject.targetObject;
-			Type machineType = machine?.GetType();
+			Type machineType = property.serializedObject.targetObject?.GetType();
 
-			if (EditorGUI.DropdownButton(dropdownRect, new GUIContent(DisplayName(stateProp)), FocusType.Keyboard))
-			{
-				StateDropdown dropdown = new(new AdvancedDropdownState(), machineType);
-
-				dropdown.OnPicked = picked => AssignStartState(property, picked);
-
-				// <New> scaffolds a state script and, once it compiles, assigns it to the start
-				// state of every selected machine (see CreateStateMenu.PendingStartState).
-				dropdown.OnCreateNew = () => CreateStateMenu.CreateFocusedState(
-					machine, property.serializedObject.targetObjects, property.propertyPath);
-
-				dropdown.Show(dropdownRect);
-			};
-
-			// Scaffolds a new focus-typed state script, but (unlike picking <New> in the
-			// dropdown context) leaves the start state untouched.
-			if (GUI.Button(newButtonRect, "New"))
-				CreateStateMenu.CreateFocusedState(machine);
-
-			// Body: the selected state's own serialized fields, drawn without
-			// the default managed-reference foldout header (the dropdown is our header).
-			if (stateProp.managedReferenceValue != null)
-			{
-				float y = position.y + EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
-
-				EditorGUI.indentLevel++;
-
-				foreach (SerializedProperty child in Children(stateProp))
-				{
-					float h = EditorGUI.GetPropertyHeight(child, true);
-
-					EditorGUI.PropertyField(new Rect(position.x, y, position.width, h), child, true);
-
-					y += h + EditorGUIUtility.standardVerticalSpacing;
-				};
-
-				EditorGUI.indentLevel--;
-			};
+			StateField.Draw(
+				position,
+				property.FindPropertyRelative(HeldState),
+				label,
+				() => StateTypes.Focused(machineType),
+				machineType);
 		}
 
 		public override float GetPropertyHeight(
 			SerializedProperty property,
 			GUIContent label)
 		{
+			return StateField.Height(property.FindPropertyRelative(HeldState));
+		}
+	};
+
+	/// <summary>A [SerializeReference] State field, State&lt;T&gt; or plain, picked from every state type it can hold.</summary>
+	[CustomPropertyDrawer(typeof(State), true)]
+	public class StateFieldDrawer : PropertyDrawer
+	{
+		public override void OnGUI(
+			Rect position,
+			SerializedProperty property,
+			GUIContent label)
+		{
+			// A [SerializeField] state is stored as its declared type and can hold no other, so there is nothing to pick.
+			if (property.propertyType != SerializedPropertyType.ManagedReference)
+			{
+				EditorGUI.LabelField(position, label);
+
+				return;
+			};
+
+			Type fieldType = DeclaredType(fieldInfo.FieldType);
+			Type ownerType = property.serializedObject.targetObject?.GetType();
+
+			StateField.Draw(
+				position,
+				property,
+				label,
+				() => StateTypes.Assignable(fieldType, ownerType),
+				StateTypes.NewStateFocus(fieldType, ownerType));
+		}
+
+		public override float GetPropertyHeight(
+			SerializedProperty property,
+			GUIContent label)
+		{
+			return property.propertyType == SerializedPropertyType.ManagedReference
+				? StateField.Height(property)
+				: EditorGUIUtility.singleLineHeight;
+		}
+
+		// A list or array of states is drawn an element at a time, so the element type is the one to fill.
+		internal static Type DeclaredType(Type fieldType)
+		{
+			if (fieldType.IsArray)
+				return fieldType.GetElementType();
+
+			return fieldType.IsGenericType
+			       && fieldType.GetGenericTypeDefinition() == typeof(List<>)
+				? fieldType.GetGenericArguments()[0]
+				: fieldType;
+		}
+	};
+
+	/// <summary>The header both drawers share: a searchable dropdown and a New button over the picked state's own fields.</summary>
+	static class StateField
+	{
+		const float NewButtonWidth = 44f;
+		const float Spacing        = 2f;
+		const string NewButton     = "New";
+		const string NoneName      = "<None>";
+
+		public static void Draw(
+			Rect position,
+			SerializedProperty stateProp,
+			GUIContent label,
+			Func<List<Type>> types,
+			Type newStateFocus)
+		{
+			Rect line = position;
+			line.height = EditorGUIUtility.singleLineHeight;
+
+			Rect contentRect = EditorGUI.PrefixLabel(line, label);
+			bool canCreate   = newStateFocus != null;
+
+			Rect dropdownRect = new(
+				contentRect.x,
+				contentRect.y,
+				canCreate ? contentRect.width - NewButtonWidth - Spacing : contentRect.width,
+				contentRect.height);
+
+			Rect newButtonRect = new(
+				dropdownRect.xMax + Spacing,
+				contentRect.y,
+				NewButtonWidth,
+				contentRect.height);
+
+			UnityEngine.Object   owner   = stateProp.serializedObject.targetObject;
+			UnityEngine.Object[] targets = stateProp.serializedObject.targetObjects;
+			string               path    = stateProp.propertyPath;
+
+			EditorGUI.showMixedValue = stateProp.hasMultipleDifferentValues;
+
+			if (EditorGUI.DropdownButton(dropdownRect, new GUIContent(DisplayName(stateProp)), FocusType.Keyboard))
+			{
+				StateDropdown dropdown = new(new AdvancedDropdownState(), types(), canCreate);
+
+				dropdown.OnPicked = picked => Assign(targets, path, picked);
+
+				// <New> scaffolds a state script and, once it compiles, assigns it to this
+				// field on every selected object (see CreateStateMenu.PendingState).
+				dropdown.OnCreateNew = () => CreateStateMenu.CreateFocusedState(owner, newStateFocus, targets, path);
+
+				dropdown.Show(dropdownRect);
+			};
+
+			EditorGUI.showMixedValue = false;
+
+			// Scaffolds a new focus-typed state script, but (unlike picking <New> in the
+			// dropdown) leaves the field untouched.
+			if (canCreate
+			    && GUI.Button(newButtonRect, NewButton))
+				CreateStateMenu.CreateFocusedState(owner, newStateFocus);
+
+			// Body: the selected state's own serialized fields, drawn without
+			// the default managed-reference foldout header (the dropdown is our header).
+			if (stateProp.managedReferenceValue == null)
+				return;
+
+			float y = position.y + EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
+
+			EditorGUI.indentLevel++;
+
+			foreach (SerializedProperty child in Children(stateProp))
+			{
+				float h = EditorGUI.GetPropertyHeight(child, true);
+
+				EditorGUI.PropertyField(new Rect(position.x, y, position.width, h), child, true);
+
+				y += h + EditorGUIUtility.standardVerticalSpacing;
+			};
+
+			EditorGUI.indentLevel--;
+		}
+
+		public static float Height(SerializedProperty stateProp)
+		{
 			float height = EditorGUIUtility.singleLineHeight;
 
-			SerializedProperty stateProp = property.FindPropertyRelative("_state");
+			if (stateProp.managedReferenceValue == null)
+				return height;
 
-			if (stateProp.managedReferenceValue != null)
-			{
-				height += EditorGUIUtility.standardVerticalSpacing;
+			height += EditorGUIUtility.standardVerticalSpacing;
 
-				foreach (SerializedProperty child in Children(stateProp))
-					height += EditorGUI.GetPropertyHeight(child, true) + EditorGUIUtility.standardVerticalSpacing;
-			};
+			foreach (SerializedProperty child in Children(stateProp))
+				height += EditorGUI.GetPropertyHeight(child, true) + EditorGUIUtility.standardVerticalSpacing;
 
 			return height;
 		}
 
+		/// <summary>Gives the state at <paramref name="path"/> a fresh <paramref name="picked"/> on every target, so multi-object editing assigns them all, not just the one drawing the field.</summary>
+		internal static void Assign(
+			UnityEngine.Object[] targets,
+			string path,
+			Type picked)
+		{
+			foreach (UnityEngine.Object obj in targets)
+			{
+				SerializedObject so = new(obj);
+
+				so.FindProperty(path).managedReferenceValue = picked == null
+					? null
+					: Activator.CreateInstance(picked);
+
+				so.ApplyModifiedProperties();
+			};
+		}
+
 		// Iterates the immediate visible children of a property (the state's fields).
-		private static IEnumerable<SerializedProperty> Children(SerializedProperty property)
+		static IEnumerable<SerializedProperty> Children(SerializedProperty property)
 		{
 			SerializedProperty iterator = property.Copy();
-			SerializedProperty end = iterator.GetEndProperty();
+			SerializedProperty end      = iterator.GetEndProperty();
 
 			bool enterChildren = true;
 
@@ -120,33 +218,12 @@ namespace hoZer
 			};
 		}
 
-		// Applies the picked state type to the _startState of every selected machine, so
-		// multi-object editing assigns them all, not just the one drawing the field.
-		private static void AssignStartState(
-			SerializedProperty property,
-			Type picked)
-		{
-			string path = property.propertyPath;
-
-			foreach (UnityEngine.Object obj in property.serializedObject.targetObjects)
-			{
-				SerializedObject so = new(obj);
-				SerializedProperty stateProp = so.FindProperty(path).FindPropertyRelative("_state");
-
-				stateProp.managedReferenceValue = picked == null
-					? null
-					: Activator.CreateInstance(picked);
-
-				so.ApplyModifiedProperties();
-			};
-		}
-
-		private static string DisplayName(SerializedProperty stateProp)
+		static string DisplayName(SerializedProperty stateProp)
 		{
 			object value = stateProp.managedReferenceValue;
 
 			return value == null
-				? "<None>"
+				? NoneName
 				: value.GetType().Name;
 		}
 	};
@@ -156,54 +233,35 @@ namespace hoZer
 	/// </summary>
 	public class StateDropdown : AdvancedDropdown
 	{
+		const string RootName = "States";
+		const string NoneName = "<None>";
+		const string NewName  = "<New>";
+		const float MinHeight = 240f;
+
 		public Action<Type> OnPicked;
 		public Action OnCreateNew;
 
 		private readonly List<Type> _types;
+		private readonly bool _canCreate;
 
 		public StateDropdown(
 			AdvancedDropdownState state,
-			Type machineType) : base(state)
+			List<Type> types,
+			bool canCreate) : base(state)
 		{
-			minimumSize = new Vector2(0f, 240f);
-
-			// TypeCache, not a walk of every loaded assembly: Unity keeps this one and the dropdown
-			// is opened often enough for the difference to be felt.
-			_types = TypeCache.GetTypesDerivedFrom<State>()
-				.Where(t =>
-				{
-					Type focus = StateFocus(t);
-
-					return focus != null
-						&& !t.IsAbstract
-						&& !t.IsGenericType
-						&& t.GetConstructor(Type.EmptyTypes) != null
-						// Keep states whose focus is (a base of) this machine. When the
-						// owner isn't a typed machine, fall back to listing everything.
-						&& (machineType == null || focus.IsAssignableFrom(machineType));
-				})
-				.OrderBy(t => t.Name)
-				.ToList();
-		}
-
-		// The focus (T) of the State<T> a type derives from, or null for plain State
-		// subclasses (e.g. ParallelState / St_Parallel), which we skip.
-		private static Type StateFocus(Type type)
-		{
-			for (Type baseType = type.BaseType; baseType != null; baseType = baseType.BaseType)
-				if (baseType.IsGenericType
-				    && baseType.GetGenericTypeDefinition() == typeof(State<>))
-					return baseType.GetGenericArguments()[0];
-
-			return null;
+			minimumSize = new Vector2(0f, MinHeight);
+			_types      = types;
+			_canCreate  = canCreate;
 		}
 
 		protected override AdvancedDropdownItem BuildRoot()
 		{
-			AdvancedDropdownItem root = new("States");
+			AdvancedDropdownItem root = new(RootName);
 
-			root.AddChild(new StateItem("<None>", null));
-			root.AddChild(new StateItem("<New>", null, true));
+			root.AddChild(new StateItem(NoneName, null));
+
+			if (_canCreate)
+				root.AddChild(new StateItem(NewName, null, true));
 
 			foreach (Type type in _types)
 				root.AddChild(new StateItem(type.Name, type));
