@@ -312,7 +312,7 @@ namespace hoZer
 			a.onUpdateWith = self => log.Add($"a {Is(self, a, "self")}");
 			b.onUpdateWith = self => log.Add($"b {Is(self, b, "self")}");
 
-			machine.SetParallel(a, b);
+			machine.SetState(a, b);
 			machine.Inspect.Tick(0f);
 
 			CollectionAssert.AreEqual(new[] { "a self", "b self" }, log);
@@ -324,7 +324,7 @@ namespace hoZer
 			St_Custom finishing = Quiet("b");
 			finishing.onUpdateWith = self => self.stateMachine.Proceed();
 
-			machine.SetParallel(Quiet("a"), finishing);
+			machine.SetState(Quiet("a"), finishing);
 			machine.Inspect.Tick(0f);
 			machine.Inspect.Tick(0f);
 

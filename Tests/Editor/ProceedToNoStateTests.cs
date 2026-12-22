@@ -159,7 +159,7 @@ namespace hoZer
 			St_Custom left = Logged("a", updating: () => machine.Proceed());
 			St_Custom right = Logged("b", updating: () => machine.Proceed());
 
-			machine.SetParallel(left, right);
+			machine.SetState(left, right);
 			machine.Inspect.Tick(0f);
 			machine.Inspect.Tick(0f);
 
@@ -175,7 +175,7 @@ namespace hoZer
 			St_Custom left = Logged("a", updating: () => machine.Proceed(), exiting: () => machine.Proceed());
 			St_Custom right = Logged("b");
 
-			machine.SetParallel(left, right);
+			machine.SetState(left, right);
 			machine.Inspect.Tick(0f);
 			machine.Inspect.Tick(0f);
 

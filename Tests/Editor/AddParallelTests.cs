@@ -31,7 +31,7 @@ namespace hoZer
 		[Test]
 		public void AddingToAParallelGroupJoinsIt()
 		{
-			machine.SetParallel(Record("a"), Record("b"));
+			machine.SetState(Record("a"), Record("b"));
 			machine.AddParallel(Record("c"));
 			machine.Inspect.Tick(0f);
 
@@ -84,7 +84,7 @@ namespace hoZer
 				state.stateMachine.Proceed();
 			};
 
-			machine.SetParallel(first, Record("b"));
+			machine.SetState(first, Record("b"));
 			machine.Inspect.Tick(0f);
 			log.Clear();
 			machine.Inspect.Tick(0f);

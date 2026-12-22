@@ -66,46 +66,28 @@ namespace hoZer
 		}
 
 		[Test]
-		public void SetParallelRunsEveryState()
+		public void SetStateWithSeveralStatesRunsThemAsOneGroup()
 		{
-			State[] states = StaticStateMachine.SetParallel(Record("a"), Record("b"));
+			(St_Test_Count made, St_Test_Record a, St_Test_Record b) = StaticStateMachine.SetState<St_Test_Count, St_Test_Record, St_Test_Record>(Record("a"), Record("b"));
 
-			CollectionAssert.AreEqual(states, StateMachineCore.SubStatesOf(StaticStateMachine.Current));
+			CollectionAssert.AreEqual(new State[] { made, a, b }, StateMachineCore.SubStatesOf(StaticStateMachine.Current));
 		}
 
 		[Test]
-		public void SetParallelTakesAnEnumerable()
-		{
-			State[] states = StaticStateMachine.SetParallel(new[] { Record("a"), Record("b") }.AsEnumerable());
-
-			CollectionAssert.AreEqual(states, StateMachineCore.SubStatesOf(StaticStateMachine.Current));
-		}
-
-		[Test]
-		public void PushParallelQueuesAGroupLast()
+		public void PushWithSeveralStatesQueuesAGroupLast()
 		{
 			StaticStateMachine.Push<St_Test_Record>();
-			State[] group = StaticStateMachine.PushParallel(Record("a"), Record("b"));
-			State[] listed = StaticStateMachine.PushParallel(new[] { Record("c") }.AsEnumerable());
+			(St_Test_Record a, St_Test_Record b) = StaticStateMachine.Push(Record("a"), Record("b"));
 
-			CollectionAssert.AreEqual(group, StateMachineCore.SubStatesOf(host.Inspect.Queued[1]));
-			CollectionAssert.AreEqual(listed, StateMachineCore.SubStatesOf(host.Inspect.Queued[2]));
+			CollectionAssert.AreEqual(new State[] { a, b }, StateMachineCore.SubStatesOf(host.Inspect.Queued[1]));
 		}
 
 		[Test]
-		public void TypedPushParallelQueuesTheCreatedStatesOnTheHost()
-		{
-			(St_Test_Record record, St_Test_Count count) = StaticStateMachine.PushParallel<St_Test_Record, St_Test_Count>();
-
-			CollectionAssert.AreEqual(new State[] { record, count }, StateMachineCore.SubStatesOf(host.Inspect.Queued.Single()));
-		}
-
-		[Test]
-		public void TypedPushParallelTakesPassedStatesAfterTheCreatedOnes()
+		public void TypedPushQueuesCreatedAndPassedStatesOnTheHost()
 		{
 			St_Test_Record passed = Record("p");
 
-			(St_Test_Count made, State same) = StaticStateMachine.PushParallel<St_Test_Count>(passed);
+			(St_Test_Count made, St_Test_Record same) = StaticStateMachine.Push<St_Test_Count, St_Test_Record>(passed);
 			StaticStateMachine.Proceed();
 
 			Assert.AreSame(passed, same);
@@ -115,14 +97,14 @@ namespace hoZer
 		}
 
 		[Test]
-		public void PushParallelFirstQueuesAGroupNext()
+		public void PushFirstWithSeveralStatesQueuesAGroupNext()
 		{
 			StaticStateMachine.Push<St_Test_Record>();
-			State[] listed = StaticStateMachine.PushParallelFirst(new[] { Record("c") }.AsEnumerable());
-			State[] group = StaticStateMachine.PushParallelFirst(Record("a"), Record("b"));
+			(St_Test_Count made, St_Test_Record c) = StaticStateMachine.PushFirst<St_Test_Count, St_Test_Record>(Record("c"));
+			(St_Test_Record a, St_Test_Record b) = StaticStateMachine.PushFirst(Record("a"), Record("b"));
 
-			CollectionAssert.AreEqual(group, StateMachineCore.SubStatesOf(host.Inspect.Queued[0]));
-			CollectionAssert.AreEqual(listed, StateMachineCore.SubStatesOf(host.Inspect.Queued[1]));
+			CollectionAssert.AreEqual(new State[] { a, b }, StateMachineCore.SubStatesOf(host.Inspect.Queued[0]));
+			CollectionAssert.AreEqual(new State[] { made, c }, StateMachineCore.SubStatesOf(host.Inspect.Queued[1]));
 		}
 
 		[Test]
@@ -238,9 +220,9 @@ namespace hoZer
 		}
 
 		[Test]
-		public void EveryTypedPushParallelIsStatic()
+		public void EveryGroupOverloadIsStatic()
 		{
-			MethodInfo[] operations = typeof(PushParallelExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static);
+			MethodInfo[] operations = typeof(GroupExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static);
 
 			Assert.IsNotEmpty(operations);
 
