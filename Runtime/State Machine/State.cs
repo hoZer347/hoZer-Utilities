@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace hoZer
 {
+	[Serializable]
 	public class State<_Focus> : State
 		where _Focus : class, IStateMachine
 	{

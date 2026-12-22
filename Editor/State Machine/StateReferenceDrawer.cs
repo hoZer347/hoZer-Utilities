@@ -37,7 +37,7 @@ namespace hoZer
 		}
 	};
 
-	/// <summary>A [SerializeReference] State field, State&lt;T&gt; or plain, picked from every state type it can hold.</summary>
+	/// <summary>A State field, State&lt;T&gt; or plain, picked from every state type it can hold.</summary>
 	[CustomPropertyDrawer(typeof(State), true)]
 	public class StateFieldDrawer : PropertyDrawer
 	{
@@ -46,8 +46,9 @@ namespace hoZer
 			SerializedProperty property,
 			GUIContent label)
 		{
-			// A [SerializeField] state is stored as its declared type and can hold no other, so there is nothing to pick.
-			if (property.propertyType != SerializedPropertyType.ManagedReference)
+			SerializedProperty held = Held(property);
+
+			if (held == null)
 			{
 				EditorGUI.LabelField(position, label);
 
@@ -59,7 +60,7 @@ namespace hoZer
 
 			StateField.Draw(
 				position,
-				property,
+				held,
 				label,
 				() => StateTypes.Assignable(fieldType, ownerType),
 				StateTypes.NewStateFocus(fieldType, ownerType));
@@ -69,9 +70,33 @@ namespace hoZer
 			SerializedProperty property,
 			GUIContent label)
 		{
-			return property.propertyType == SerializedPropertyType.ManagedReference
-				? StateField.Height(property)
-				: EditorGUIUtility.singleLineHeight;
+			SerializedProperty held = Held(property);
+
+			return held == null
+				? EditorGUIUtility.singleLineHeight
+				: StateField.Height(held);
+		}
+
+		/// <summary>The managed reference holding the field's state: the field itself, or for a [SerializeField] one its entry in the machine's <see cref="StateFieldStore"/>. Null off a machine.</summary>
+		internal static SerializedProperty Held(SerializedProperty property)
+		{
+			if (property.propertyType == SerializedPropertyType.ManagedReference)
+				return property;
+
+			SerializedProperty entries = property.serializedObject.FindProperty($"{StateFieldStore.FieldName}.{StateFieldStore.EntriesName}");
+
+			if (entries == null)
+				return null;
+
+			for (int i = 0; i < entries.arraySize; i++)
+			{
+				SerializedProperty entry = entries.GetArrayElementAtIndex(i);
+
+				if (entry.FindPropertyRelative(StateFieldStore.PathName).stringValue == property.propertyPath)
+					return entry.FindPropertyRelative(StateFieldStore.StateName);
+			};
+
+			return null;
 		}
 
 		// A list or array of states is drawn an element at a time, so the element type is the one to fill.

@@ -15,9 +15,11 @@ namespace hoZer
 	{ };
 
 	/// <summary>NetworkBehaviour twin of <see cref="StateMachine"/>; both forward to one <see cref="StateMachineCore"/>.</summary>
-	abstract public class NetStateMachine : NetworkBehaviour, IStateMachine, IStateMachineCoreOwner
+	abstract public class NetStateMachine : NetworkBehaviour, IStateMachine, IStateMachineCoreOwner, ISerializationCallbackReceiver
 	{
 		[SerializeField, FormerlySerializedAs("m_startState")] StateReference _startState;
+
+		[SerializeField, HideInInspector] StateFieldStore _stateFields = new();
 
 #if UNITY_EDITOR
 		/// <summary>Keep low or zero unless debugging.</summary>
@@ -39,6 +41,10 @@ namespace hoZer
 
 		/// <summary>Gates the pump; override to run it only on the owning instance. Defaults true.</summary>
 		protected virtual bool PumpActive => true;
+
+		void ISerializationCallbackReceiver.OnBeforeSerialize() => _stateFields.Capture(this);
+
+		void ISerializationCallbackReceiver.OnAfterDeserialize() => _stateFields.Restore(this);
 
 		#region IStateMachine forwarding
 

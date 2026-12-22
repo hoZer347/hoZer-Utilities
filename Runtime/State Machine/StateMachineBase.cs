@@ -5,9 +5,11 @@ using UnityEngine.Serialization;
 namespace hoZer
 {
 	/// <summary>MonoBehaviour base of every plain machine, a thin shell over <see cref="StateMachineCore"/> driven by its own Unity messages. <see cref="State.Focus"/> is typed as this.</summary>
-	abstract public class StateMachineBase : MonoBehaviour, IStateMachine, IStateMachineCoreOwner
+	abstract public class StateMachineBase : MonoBehaviour, IStateMachine, IStateMachineCoreOwner, ISerializationCallbackReceiver
 	{
 		[SerializeField, FormerlySerializedAs("m_startState")] StateReference _startState;
+
+		[SerializeField, HideInInspector] StateFieldStore _stateFields = new();
 
 #if UNITY_EDITOR
 		/// <summary>Keep low or zero unless debugging.</summary>
@@ -21,6 +23,10 @@ namespace hoZer
 		StateMachineCore IStateMachineCoreOwner.Core => Core;
 
 		public State Current => Core.Current;
+
+		void ISerializationCallbackReceiver.OnBeforeSerialize() => _stateFields.Capture(this);
+
+		void ISerializationCallbackReceiver.OnAfterDeserialize() => _stateFields.Restore(this);
 
 		#region IStateMachine forwarding
 
