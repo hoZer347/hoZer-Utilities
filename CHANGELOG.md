@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.1.0] - 2026-12-22
+
+- `DialogueManager` has `[Worm]`/`[/Worm]` (a crest travelling along the letters) and `[Rainbow]`/`[/Rainbow]` (cycling hues), drawn by the new `DialogueTextEffects` component on the text box. `[Clear]`, the end of a dialogue and a new `TextMesh` carry or drop them as expected.
+- `[Link]`/`[/Link]` underline their text in `LinkColour`.
+
 ## [4.0.0] - 2026-12-22
 
 - A `[SerializeReference]` State field on any object, `State<T>` or plain, single or in a list, is picked from a searchable dropdown of every state type it can hold, with the picked state's fields under it. A `State<T>` field lists the states focused on T. A plain State field on a machine lists its own states and unfocused ones, elsewhere every state.
