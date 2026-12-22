@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.2.0] - 2026-12-22
+
+- A `[SerializeField]` State field on a machine, `State<T>` or plain, single or in a list, gets the state dropdown and keeps the picked state's type and values. A `State<T>` field used to not serialize at all, and a plain one held only a bare `State`.
+
 ## [4.1.0] - 2026-12-22
 
 - `DialogueManager` has `[Worm]`/`[/Worm]` (a crest travelling along the letters) and `[Rainbow]`/`[/Rainbow]` (cycling hues), drawn by the new `DialogueTextEffects` component on the text box. `[Clear]`, the end of a dialogue and a new `TextMesh` carry or drop them as expected.
