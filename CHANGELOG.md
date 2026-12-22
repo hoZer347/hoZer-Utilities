@@ -1,5 +1,9 @@
 # Changelog
 
+## [4.3.0] - 2026-12-22
+
+- Assets > Create > Text makes an empty .txt in the selected Project folder and starts renaming it, like Unity's own Create entries.
+
 ## [4.2.0] - 2026-12-22
 
 - A `[SerializeField]` State field on a machine, `State<T>` or plain, single or in a list, gets the state dropdown and keeps the picked state's type and values. A `State<T>` field used to not serialize at all, and a plain one held only a bare `State`.
