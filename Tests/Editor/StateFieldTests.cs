@@ -15,6 +15,10 @@ namespace hoZer
 		const string PlainField  = nameof(StateFieldTestHolder.Plain);
 		const string ListedField = nameof(StateFieldTestHolder.Listed);
 		const string FirstListed = ListedField + ".Array.data[0]";
+		const string MachineTyped       = "typed";
+		const string MachinePlain       = nameof(StateFieldTestMachine.Plain);
+		const string MachineFirstListed = nameof(StateFieldTestMachine.Listed) + ".Array.data[0]";
+		const string MachineReferenced  = nameof(StateFieldTestMachine.Referenced);
 		const string ApplyName   = "Apply";
 		const string Folder      = "Assets/StateFieldTests";
 		const string AssetPath   = Folder + "/" + nameof(StateFieldTestHolder) + ".asset";
@@ -250,6 +254,111 @@ namespace hoZer
 				.Invoke(null, null);
 
 			Assert.IsInstanceOf<St_Test_FieldState>(saved.Typed);
+		}
+
+		#endregion
+
+		#region Machine [SerializeField] states
+
+		[Test]
+		public void EveryMachineStateFieldIsDrawnAsAManagedReference()
+		{
+			SerializedObject so = new(Machine());
+
+			foreach (string path in new[] { MachineTyped, MachinePlain, MachineFirstListed, MachineReferenced })
+			{
+				SerializedProperty field = so.FindProperty(path);
+
+				Assert.IsNotNull(field, $"{path} is not serialized");
+				Assert.AreEqual(SerializedPropertyType.ManagedReference, StateFieldDrawer.Held(field)?.propertyType, $"{path} has no state to pick");
+			};
+		}
+
+		[Test]
+		public void AReferencedMachineFieldIsHeldByItself()
+		{
+			SerializedObject so = new(Machine());
+			SerializedProperty field = so.FindProperty(MachineReferenced);
+
+			Assert.AreEqual(field.propertyPath, StateFieldDrawer.Held(field).propertyPath);
+		}
+
+		[Test]
+		public void PickingAMachineStateFillsEachField()
+		{
+			StateFieldTestMachine machine = Machine();
+
+			Pick(machine, MachineTyped, typeof(St_Test_FieldState));
+			Pick(machine, MachinePlain, typeof(St_Custom));
+			Pick(machine, MachineFirstListed, typeof(St_Test_FieldState));
+
+			Assert.IsInstanceOf<St_Test_FieldState>(machine.Typed);
+			Assert.IsInstanceOf<St_Custom>(machine.Plain);
+			Assert.IsInstanceOf<St_Test_FieldState>(machine.Listed[0]);
+		}
+
+		[Test]
+		public void PickingNoneClearsAMachineStateField()
+		{
+			StateFieldTestMachine machine = Machine();
+			machine.Plain = new St_Custom();
+
+			Pick(machine, MachinePlain, null);
+
+			Assert.IsNull(machine.Plain);
+		}
+
+		[Test]
+		public void MachineStatesKeepTheirTypeAndValuesThroughSerialization()
+		{
+			StateFieldTestMachine machine = Machine();
+			machine.Typed = new St_Test_FieldState { Value = HeldValue };
+			machine.Plain = new St_Custom();
+			machine.Listed[0] = new St_Test_FieldState { Value = HeldValue };
+
+			StateFieldTestMachine copy = Machine();
+
+			EditorUtility.CopySerialized(machine, copy);
+
+			Assert.AreEqual(HeldValue, (copy.Typed as St_Test_FieldState)?.Value);
+			Assert.IsInstanceOf<St_Custom>(copy.Plain);
+			Assert.AreEqual(HeldValue, (copy.Listed[0] as St_Test_FieldState)?.Value);
+			Assert.AreNotSame(machine.Typed, copy.Typed);
+		}
+
+		[Test]
+		public void AnInstantiatedMachineKeepsItsStates()
+		{
+			StateFieldTestMachine machine = Machine();
+			machine.Typed = new St_Test_FieldState { Value = HeldValue };
+
+			StateFieldTestMachine clone = Object.Instantiate(machine.gameObject).GetComponent<StateFieldTestMachine>();
+
+			made.Add(clone.gameObject);
+
+			Assert.AreEqual(HeldValue, (clone.Typed as St_Test_FieldState)?.Value);
+		}
+
+		static void Pick(
+			StateFieldTestMachine machine,
+			string path,
+			Type picked)
+		{
+			SerializedObject so = new(machine);
+
+			StateField.Assign(new Object[] { machine }, StateFieldDrawer.Held(so.FindProperty(path)).propertyPath, picked);
+		}
+
+		StateFieldTestMachine Machine()
+		{
+			GameObject owner = new(nameof(StateFieldTestMachine));
+
+			made.Add(owner);
+
+			StateFieldTestMachine machine = owner.AddComponent<StateFieldTestMachine>();
+			machine.Listed.Add(null);
+
+			return machine;
 		}
 
 		#endregion
