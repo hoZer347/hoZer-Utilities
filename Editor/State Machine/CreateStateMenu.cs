@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -15,10 +16,10 @@ namespace hoZer
 		// From this script's own folder, so the templates are found wherever the package moves.
 		static readonly string editorDir = PackagePath.FolderOf();
 
-		static readonly string templatePath           = $"{editorDir}/StateScriptTemplate.cs.txt";
-		static readonly string machineTemplatePath    = $"{editorDir}/StateMachineScriptTemplate.cs.txt";
-		static readonly string netMachineTemplatePath = $"{editorDir}/NetStateMachineScriptTemplate.cs.txt";
-		static readonly string dialogueTemplatePath   = $"{editorDir}/DialogueManagerScriptTemplate.cs.txt";
+		internal static readonly string templatePath           = $"{editorDir}/StateScriptTemplate.cs.txt";
+		internal static readonly string machineTemplatePath    = $"{editorDir}/StateMachineScriptTemplate.cs.txt";
+		internal static readonly string netMachineTemplatePath = $"{editorDir}/NetStateMachineScriptTemplate.cs.txt";
+		internal static readonly string dialogueTemplatePath   = $"{editorDir}/DialogueManagerScriptTemplate.cs.txt";
 
 		const string AssetsPrefix      = "Assets/";
 		const string StatesFolderName  = "States";
@@ -171,6 +172,16 @@ namespace hoZer
 
 	class DoCreateFocusedState : EndNameEditAction
 	{
+		const string StateBase        = "#SCRIPTNAME# : State";
+		const string ScriptName       = "#SCRIPTNAME#";
+		const string PackageNamespace = "hoZer";
+		const string UsingPrefix      = "using ";
+		const string UsingSuffix      = ";";
+		const string WindowsNewline   = "\r\n";
+		const string UnixNewline      = "\n";
+
+		static readonly string[] Newlines = { WindowsNewline, "\r", UnixNewline };
+
 		public string template;
 		public string focus;
 		public string ns;
@@ -183,14 +194,7 @@ namespace hoZer
 			string resourceFile)
 		{
 			string className = Path.GetFileNameWithoutExtension(pathName);
-
-			string content = template
-				.Replace("#SCRIPTNAME# : State", $"#SCRIPTNAME# : State<{focus}>")
-				.Replace("#SCRIPTNAME#", className);
-
-			// Match the machine's namespace so the short State<focus> reference resolves.
-			if (!string.IsNullOrEmpty(ns))
-				content = content.Replace("namespace hoZer", $"namespace {ns}");
+			string content   = Script(template, className, focus, ns);
 
 			// Through Unity's own script creation, so line endings and NewScriptStyle apply as for the Create menu.
 			UnityEngine.Object asset = ProjectWindowUtil.CreateScriptAssetWithContent(pathName, content);
@@ -202,9 +206,71 @@ namespace hoZer
 			    && assignTargets.Length > 0
 			    && !string.IsNullOrEmpty(startStatePath))
 			{
-				string fullName = string.IsNullOrEmpty(ns) ? className : $"{ns}.{className}";
-				PendingStartState.Queue(fullName, startStatePath, assignTargets);
+				PendingStartState.Queue(className, startStatePath, assignTargets);
 			}
+		}
+
+		// The state lands in the global namespace, so the machine's namespace comes in as a using for the short State<focus> reference.
+		internal static string Script(
+			string template,
+			string className,
+			string focus,
+			string focusNamespace)
+		{
+			string content = template
+				.Replace(StateBase, $"{StateBase}<{focus}>")
+				.Replace(ScriptName, className);
+
+			return string.IsNullOrEmpty(focusNamespace)
+			       || focusNamespace == PackageNamespace
+				? content
+				: WithUsing(content, focusNamespace);
+		}
+
+		// A hoZer namespace joins the hoZer usings in order; any other is the project's own and goes first in its own group.
+		static string WithUsing(
+			string content,
+			string ns)
+		{
+			string       newline = content.Contains(WindowsNewline) ? WindowsNewline : UnixNewline;
+			List<string> lines   = new(content.Split(Newlines, StringSplitOptions.None));
+			string       line    = $"{UsingPrefix}{ns}{UsingSuffix}";
+			int          first   = lines.FindIndex(IsPackageUsing);
+
+			if (!IsPackageNamespace(ns)
+			    || first < 0)
+			{
+				lines.InsertRange(0, new[] { line, string.Empty });
+
+				return string.Join(newline, lines);
+			}
+
+			int index = first;
+
+			while (index < lines.Count
+			       && IsPackageUsing(lines[index])
+			       && string.Compare(UsedNamespace(lines[index]), ns, StringComparison.OrdinalIgnoreCase) < 0)
+				index++;
+
+			lines.Insert(index, line);
+
+			return string.Join(newline, lines);
+		}
+
+		static bool IsPackageNamespace(string ns)
+		{
+			return ns.StartsWith($"{PackageNamespace}.", StringComparison.Ordinal);
+		}
+
+		static string UsedNamespace(string line)
+		{
+			return line.Substring(UsingPrefix.Length, line.Length - UsingPrefix.Length - UsingSuffix.Length);
+		}
+
+		static bool IsPackageUsing(string line)
+		{
+			return line == $"{UsingPrefix}{PackageNamespace}{UsingSuffix}"
+			       || line.StartsWith($"{UsingPrefix}{PackageNamespace}.", StringComparison.Ordinal);
 		}
 	};
 

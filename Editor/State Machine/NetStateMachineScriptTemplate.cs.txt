@@ -1,16 +1,15 @@
+using hoZer;
+
 using UnityEngine;
 
 
-namespace hoZer
+public class #SCRIPTNAME# : NetStateMachine<#SCRIPTNAME#>
 {
-	public class #SCRIPTNAME# : NetStateMachine<#SCRIPTNAME#>
-	{
-		#region Variables
+	#region Variables
 
-		#endregion
+	#endregion
 
-		#region Helper Functions
+	#region Helper Functions
 
-		#endregion
-	};
+	#endregion
 };
