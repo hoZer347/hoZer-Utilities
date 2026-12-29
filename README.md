@@ -28,7 +28,7 @@ It then shows in the Package Manager under My Registries.
 - `Runtime/State Machine`: `StateMachine<_Focus>`, `State<_Focus>`, `StaticStateMachine`, `NetStateMachine` (FishNet only).
 - `Runtime/Attributes`: `Attribute<T>` fields and their modifiers.
 - `Runtime/Dialogue Manager`: a dialogue runner built on the state machine.
-- `Runtime/General`: `Duration`, `Gait`, `SpeedManager`, scene references.
+- `Runtime/General`: `Duration`, `Gait`, `SpeedManager`, scene references, `TypedTextAsset` for text fields kept to one folder.
 - `Runtime/Shader Globals`: `GlobalShaderSettings`, the global uniforms of your shader includes as one asset.
 - `Runtime/Sprite Manager`: a GPU sprite flipbook. See its README.
 - `Editor`: inspectors, the state machine monitor (Window > hoZer's Utilities > State Machines), the Create menu templates and Assets > Create > Text, a new empty .txt named in place.
