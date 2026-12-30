@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.4.0] - 2026-12-29
+
+- Derive from `TypedTextAsset`, a `TextAsset`, for a field type that holds one kind of text: `[Serializable, TextAssetFolder("Text/Dialogues")] public sealed class DialogueAsset : TypedTextAsset { };`. The field's picker lists only the .txt files under that folder, and a picked file stays through a save, a reload and a build.
+- Such a field works in a single field only. An array, a list, a generic field, or passing the field by `ref` or `out` is a compile error.
+- New dependency: `com.unity.nuget.mono-cecil`, for the `CodeGen` assembly that stores these fields as `TextAsset`.
+- Fixed: a `DialogueManager` that starts without a `Script` waits for one instead of logging an error and disabling itself. `Begin` still reports a missing script.
+
 ## [4.3.0] - 2026-12-22
 
 - Assets > Create > Text makes an empty .txt in the selected Project folder and starts renaming it, like Unity's own Create entries.
