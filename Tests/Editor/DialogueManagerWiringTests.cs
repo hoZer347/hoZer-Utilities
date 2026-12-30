@@ -6,6 +6,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 
+using System.Reflection;
+
 
 namespace hoZer
 {
@@ -18,6 +20,7 @@ namespace hoZer
 		const int ClipFrequency = 1000;
 		const string Line = "abc";
 		const string OtherScript = "Other";
+		const string StartMethod = "OnStart";
 		const string NoBox = "[Dialogue] - Dialogue Box is not assigned.";
 		const string NoScript = "[Dialogue] - Script is not assigned.";
 
@@ -190,6 +193,22 @@ namespace hoZer
 			manager.Begin(Line);
 
 			Assert.IsFalse(manager.IsReady);
+		}
+
+		[Test]
+		public void AScriptAssignedAfterTheStartStreamsAtTheNextBegin()
+		{
+			manager.Script = null;
+
+			typeof(DialogueManager)
+				.GetMethod(StartMethod, BindingFlags.Instance | BindingFlags.NonPublic)
+				.Invoke(manager, null);
+
+			manager.Script = script;
+			manager.Begin();
+
+			Assert.IsTrue(manager.IsReady);
+			Assert.AreEqual(Line, (manager.Current as St_Dg_StreamPlainText)?.text);
 		}
 
 		[Test]

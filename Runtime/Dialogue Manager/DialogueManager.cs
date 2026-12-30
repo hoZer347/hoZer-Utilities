@@ -380,6 +380,11 @@ namespace hoZer.Dialogue
 
 		protected override void OnStart()
 		{
+			// The script may be assigned later; Begin() reports it when it is still missing.
+			if (_dialogueBox != null
+			    && _script == null)
+				return;
+
 			Build();
 			// Fills the queue for an auto-begin dialogue, but never clobbers a Begin() that ran first.
 			if (IsReady
